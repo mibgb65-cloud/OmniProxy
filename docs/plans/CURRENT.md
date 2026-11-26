@@ -2,7 +2,9 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
-已修复：[TASK-20261126-007](../tasks/completed/2026-11/TASK-20261126-007-google-quota-expired-reset-retention.md) Google 额度成功刷新后不再继承已过期的重置时间或旧比例，避免第三方模型的 5h 窗口长期显示「待刷新」。专项测试及完整质量门（含 Windows 开发版构建）通过。实现提交 `130f479e`；现有本地 Beta 安装包未替换。
+本地构建：[TASK-20261126-008](../tasks/completed/2026-11/TASK-20261126-008-build-local-v2.5.2-beta.2.md) 已交付 `v2.5.2-beta.2` Windows amd64 生产安装包，新增 Google 额度刷新修复。完整质量门、NSIS、版本资源及 SHA256 校验通过。从 Beta.1 更新无新增数据库迁移；安装包未签名、未安装、未公开，`v2.5.2` 正式版草稿待本地更新验收。版本准备提交 `0d8832ce`。
+
+已修复：[TASK-20261126-007](../tasks/completed/2026-11/TASK-20261126-007-google-quota-expired-reset-retention.md) Google 额度成功刷新后不再继承已过期的重置时间或旧比例，避免第三方模型的 5h 窗口长期显示「待刷新」。专项测试及完整质量门（含 Windows 开发版构建）通过。实现提交 `130f479e`，已纳入本地 Beta.2。
 
 本地构建：[TASK-20261126-006](../tasks/completed/2026-11/TASK-20261126-006-build-local-v2.5.2-beta.1.md) 已交付 `v2.5.2-beta.1` Windows amd64 生产安装包（Google 档位分组、账号启停和优先档位；迁移 `055`）。完整质量门、NSIS、版本资源和 SHA256 校验通过。安装包未签名、未代用户安装、未公开；`v2.5.2` 发布说明已准备，待本地更新验收。版本准备提交 `d5484307`。
 
