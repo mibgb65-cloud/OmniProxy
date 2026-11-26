@@ -74,7 +74,12 @@ export function AccountDetailsCard({
           />
         </div>
         {subscription || workbuddy ? (
-          <AccountKeyPreview account={account} />
+          <>
+            {subscription && googleSupported && !account.enabled ? (
+              <AccountStatusBadge enabled={false} />
+            ) : null}
+            <AccountKeyPreview account={account} />
+          </>
         ) : (
           <div className="flex min-w-0 items-center justify-between gap-3">
             <div className="min-w-0 flex-1">

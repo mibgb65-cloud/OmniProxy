@@ -16,7 +16,7 @@ import { DeleteAccountDialog } from "./delete-account-dialog"
 import { EditAccountDialog } from "./edit-account-dialog"
 import { useAccountActions } from "./use-account-actions"
 import { useAccounts } from "./use-accounts"
-import { useGoogleQuotaGroupSections } from "../google/use-google-quota-group-sections"
+import { useGoogleAccountSections } from "../google/use-google-account-sections"
 import type { AccountItem } from "../../services/omniproxy"
 import { OpenAIAccountSettings } from "./openai-account-settings"
 import { MiMoAccountSettings } from "./mimo-account-settings"
@@ -46,13 +46,8 @@ export function ProviderAccountsView({
       : (provider?.name ?? "")
   const items = accounts.data?.filter((account) => account.providerId === providerId) ?? []
   const Title = embedded ? "h2" : "h1"
-  /**
-   * Google 账号页按额度分组集合分区：含 Gemini 4 Argon 之类额外分组的账号自成一区，
-   * 分组相同的账号相邻。只有一个分区时退回原来的平铺，不显示多余标题。
-   */
   const googleProvider = provider?.kind === "google"
-  const sections = useGoogleQuotaGroupSections(items, googleProvider)
-  const showSections = googleProvider && sections.length > 1
+  const tiers = useGoogleAccountSections(items, googleProvider)
   const balanceSupported = ["deepseek", "stepfun", "kimi", "howtofix"].includes(
     provider?.kind ?? "",
   )
@@ -86,6 +81,21 @@ export function ProviderAccountsView({
       googleSupported={googleProvider}
     />
   )
+
+  const renderAccounts = view === "list" ? accountList : cardGrid
+  const renderTierAccounts = (tier: (typeof tiers)[number]) =>
+    tier.quotaSections.length > 1 ? (
+      <div className="space-y-4">
+        <p className="text-muted-foreground text-xs leading-5">{t("accounts.quotaGroup.hint")}</p>
+        {tier.quotaSections.map((section) => (
+          <AccountQuotaGroupSection key={section.key} section={section}>
+            {renderAccounts(section.accounts)}
+          </AccountQuotaGroupSection>
+        ))}
+      </div>
+    ) : (
+      renderAccounts(tier.accounts)
+    )
 
   return (
     <section className={embedded ? "w-full min-w-0 space-y-5" : "w-full min-w-0 space-y-6 pb-6"}>
@@ -197,21 +207,29 @@ export function ProviderAccountsView({
             <p className="text-muted-foreground rounded-lg border border-dashed px-4 py-6 text-sm">
               {t("accounts.empty")}
             </p>
-          ) : showSections ? (
+          ) : tiers.length > 1 ? (
             <div className="space-y-6">
-              <p className="text-muted-foreground text-xs leading-5">
-                {t("accounts.quotaGroup.hint")}
-              </p>
-              {sections.map((section) => (
-                <AccountQuotaGroupSection key={section.key} section={section}>
-                  {view === "list" ? accountList(section.accounts) : cardGrid(section.accounts)}
-                </AccountQuotaGroupSection>
-              ))}
+              {tiers.map((tier) => {
+                const label =
+                  tier.label ??
+                  t(tier.kind === "apiKey" ? "accounts.quotaGroup.apiKey" : "google.tier.unknown")
+                return (
+                  <section key={tier.key} aria-label={label} className="min-w-0 space-y-3">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <h3 className="text-sm font-semibold wrap-anywhere">{label}</h3>
+                      <span className="text-muted-foreground text-xs">
+                        {t("accounts.count", { count: tier.accounts.length })}
+                      </span>
+                    </div>
+                    {renderTierAccounts(tier)}
+                  </section>
+                )
+              })}
             </div>
-          ) : view === "list" ? (
-            accountList(items)
+          ) : tiers[0] ? (
+            renderTierAccounts(tiers[0])
           ) : (
-            cardGrid(items)
+            renderAccounts(items)
           )}
         </>
       ) : null}

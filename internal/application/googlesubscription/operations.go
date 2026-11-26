@@ -10,12 +10,21 @@ import (
 
 // credentials 读取账号令牌，临近到期时续期；同时返回账号项供调用方写出站作用域。
 func (s *Service) credentials(ctx context.Context, id string, force bool) (antigravity.Credentials, account.Item, error) {
+	return s.readCredentials(ctx, id, force, nil)
+}
+
+func (s *Service) readCredentials(ctx context.Context, id string, force bool, check func(account.Item) error) (antigravity.Credentials, account.Item, error) {
 	if s.busy(id) {
 		return antigravity.Credentials{}, account.Item{}, antigravity.Failure("busy")
 	}
 	var current antigravity.Credentials
 	var currentItem account.Item
 	err := s.accounts.UseGoogleCredentials(ctx, id, func(item account.Item, cred antigravity.Credentials) error {
+		if check != nil {
+			if err := check(item); err != nil {
+				return err
+			}
+		}
 		currentItem = item
 		// 续期、身份与项目核对也属于该提供商的出站流量，按同一代理策略分流。
 		scoped := item.OutboundContext(ctx)
@@ -51,14 +60,13 @@ func (s *Service) Use(ctx context.Context, id string, consume func(antigravity.C
 // UseAt 在刷新互斥门内复核配置，普通 token 轮换不改变账号池身份。
 func (s *Service) UseAt(ctx context.Context, id, expectedAt string, consume func(antigravity.Credentials) error) error {
 	s.ops.Lock()
-	if expectedAt != "" {
-		item, err := s.accounts.Metadata(ctx, id)
-		if err != nil || item.UpdatedAt != expectedAt {
-			s.ops.Unlock()
+	// 在实际凭据对应的账号快照上复核，避免只在选号时检查开关，或把停用误当成退出登录。
+	cred, _, err := s.readCredentials(ctx, id, false, func(item account.Item) error {
+		if !item.Enabled || expectedAt != "" && item.UpdatedAt != expectedAt {
 			return antigravity.Failure("configuration_changed")
 		}
-	}
-	cred, _, err := s.credentials(ctx, id, false)
+		return nil
+	})
 	s.ops.Unlock()
 	if err != nil {
 		return err

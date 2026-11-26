@@ -416,7 +416,7 @@ export function GetCodexSettings(): $CancellablePromise<gateway$0.CodexSettings>
 }
 
 /**
- * GetGoogleSettings 读取 Google 订阅账号的同池轮换设置。
+ * GetGoogleSettings 读取 Google 订阅账号的同池轮换及档位偏好。
  */
 export function GetGoogleSettings(): $CancellablePromise<gateway$0.GoogleSettings> {
     return $Call.ByID(2032894589);
@@ -825,6 +825,13 @@ export function SetGatewayAutoStart(enabled: boolean): $CancellablePromise<boole
  */
 export function SetGoogleAccountRotationMode(mode: string): $CancellablePromise<gateway$0.GoogleSettings> {
     return $Call.ByID(2526273786, mode);
+}
+
+/**
+ * SetGooglePreferredSubscriptionTier 保存 Google 订阅档位偏好，立即影响新请求。
+ */
+export function SetGooglePreferredSubscriptionTier(tier: string): $CancellablePromise<gateway$0.GoogleSettings> {
+    return $Call.ByID(3506805428, tier);
 }
 
 /**

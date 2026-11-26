@@ -1,4 +1,10 @@
 export const googleSettingsEn = {
+  "google.tier.preference": "Preferred subscription tier",
+  "google.tier.noPreference": "No preference",
+  "google.tier.unknown": "Unknown tier",
+  "google.tier.loading": "Loading tier preference…",
+  "google.tier.hint":
+    "Use eligible accounts in this tier first, then fall back to other tiers when none are available. Pinned accounts and API keys are unaffected.",
   "google.settings.title": "Google account settings",
   "google.settings.close": "Close Google account settings",
   "google.settings.loadFailed": "Unable to read Google settings. Close this panel and retry.",

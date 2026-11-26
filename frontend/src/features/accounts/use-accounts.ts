@@ -74,12 +74,18 @@ export function useSetAccountEnabled() {
   return useMutation({
     mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
       setAccountEnabled(id, enabled),
-    onSuccess: () =>
-      Promise.all([
+    onSuccess: async (account) => {
+      // 优先呈现网关已确认的开关，后台重新读取列表时也不会以旧的在途结果覆盖它。
+      await client.cancelQueries({ queryKey: accountQueryKey })
+      client.setQueryData<Awaited<ReturnType<typeof listAccounts>>>(accountQueryKey, (items) =>
+        items?.map((item) => (account.id === item.id ? account : item)),
+      )
+      void Promise.all([
         client.invalidateQueries({ queryKey: accountQueryKey }),
         client.invalidateQueries({ queryKey: ["model-catalog"] }),
         client.invalidateQueries({ queryKey: ["default-routes"] }),
-      ]),
+      ])
+    },
   })
 }
 

@@ -308,6 +308,66 @@ describe("ProviderAccountsView", () => {
     ).toBeInTheDocument()
   })
 
+  it("groups mixed Google tiers in the same order for cards and list even without quota data", async () => {
+    const google = { ...provider, id: "builtin_google", kind: "google", name: "Google" }
+    const items = [
+      ["free-a", "free-tier"],
+      ["ultra-a", "g1-ultra-tier"],
+      ["pro", "g1-pro-tier"],
+      ["ultra-b", "ULTRA 20x"],
+      ["lite", "g1-ultra-lite-tier"],
+      ["free-b", "g1-free-tier"],
+    ].map(([id, authPlan]) => ({ ...googleSubscriptionAccount(id, id), authPlan }))
+    vi.mocked(listProviders).mockResolvedValue([google])
+    vi.mocked(listAccounts).mockResolvedValue(items)
+    vi.mocked(readGoogleSubscriptionQuota).mockRejectedValue(new Error("quota unavailable"))
+    const user = userEvent.setup()
+    renderPage(google.id)
+    await screen.findByRole("region", { name: "Ultra 20x" })
+    const order = ["Ultra 20x", "Ultra 5x", "Pro", "Free"]
+    const assertGroups = () => {
+      const regions = screen
+        .getAllByRole("region")
+        .filter((region) => order.includes(region.getAttribute("aria-label") ?? ""))
+      expect(regions.map((region) => region.getAttribute("aria-label"))).toEqual(order)
+      expect(within(regions[0]).getByText("ultra-a@example.invalid")).toBeInTheDocument()
+      expect(within(regions[0]).getByText("ultra-b@example.invalid")).toBeInTheDocument()
+      expect(within(regions[3]).getByText("free-a@example.invalid")).toBeInTheDocument()
+      expect(within(regions[3]).getByText("free-b@example.invalid")).toBeInTheDocument()
+    }
+    assertGroups()
+    await user.click(screen.getByRole("radio", { name: "列表展示" }))
+    assertGroups()
+    expect(screen.getAllByRole("table")).toHaveLength(4)
+  })
+
+  it("reflects the saved Google account switch even while the list reload is pending", async () => {
+    const google = { ...provider, id: "builtin_google", kind: "google", name: "Google" }
+    const subscription = googleSubscriptionAccount("acct-google", "google")
+    vi.mocked(listProviders).mockResolvedValue([google])
+    vi.mocked(listAccounts).mockResolvedValueOnce([subscription])
+    vi.mocked(readGoogleSubscriptionQuota).mockResolvedValue(googleQuotaGroups())
+    const user = userEvent.setup()
+    renderPage(google.id)
+    const button = await screen.findByRole("button", {
+      name: "切换账号“acct-google@example.invalid”的启用状态",
+    })
+    vi.mocked(listAccounts).mockImplementation(() => new Promise(() => {}))
+    vi.mocked(setAccountEnabled).mockImplementation(async (_id, enabled) => ({
+      ...subscription,
+      enabled,
+    }))
+    await user.click(button)
+    await waitFor(() => expect(button).toHaveAttribute("aria-pressed", "false"))
+    expect(screen.getByText("已停用")).toBeInTheDocument()
+    await user.click(button)
+    await waitFor(() => expect(button).toHaveAttribute("aria-pressed", "true"))
+    expect(vi.mocked(setAccountEnabled).mock.calls).toEqual([
+      [subscription.id, false],
+      [subscription.id, true],
+    ])
+  })
+
   it("keeps the plain grid when every Google account reports the same groups", async () => {
     const google = { ...provider, id: "builtin_google", kind: "google", name: "Google" }
     const left = googleSubscriptionAccount("acct-left", "左 Pro")

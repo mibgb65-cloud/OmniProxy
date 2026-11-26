@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"io"
 	"net/http"
@@ -57,7 +58,7 @@ func (g fakeGoogleGate) BlockedUntil(_ context.Context, accountID, _, model stri
 
 // googleQuotaFixture 建两个同池 Google 订阅账号，都发布同一个模型；
 // 上游对 acct_a 返回 429，对 acct_b 返回一次成功响应。
-func googleQuotaFixture(t *testing.T) (*Service, *activity.Service, *googlePoolAccess, *callLog) {
+func googleQuotaFixture(t *testing.T) (*Service, *activity.Service, *googlePoolAccess, *callLog, *sql.DB) {
 	t.Helper()
 	ctx := context.Background()
 	db, err := database.Open(database.Config{Path: filepath.Join(t.TempDir(), "google-quota.db")})
@@ -81,6 +82,7 @@ func googleQuotaFixture(t *testing.T) (*Service, *activity.Service, *googlePoolA
 	providers, accounts := provider.NewService(db), account.NewService(db, &testStore{})
 	observer := activity.New(db)
 	service := New(proxy.Options{Observer: observer}, providers, accounts, nil)
+	service.SetGoogleSettings(NewGoogleSettingsService(db).Read)
 	access := &googlePoolAccess{}
 	service.SetGoogleSubscription(access)
 	calls := &callLog{}
@@ -105,7 +107,7 @@ func googleQuotaFixture(t *testing.T) (*Service, *activity.Service, *googlePoolA
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { service.Stop(ctx) })
-	return service, observer, access, calls
+	return service, observer, access, calls, db
 }
 
 func latestRequest(t *testing.T, observer *activity.Service) activity.RequestItem {
@@ -141,7 +143,7 @@ func googlePoolCall(t *testing.T, service *Service) (int, []byte) {
 
 // 429 是账号级的：同一请求内换到同池另一个账号，并把该（账号，模型）冷却。
 func TestGoogleRateLimitSwitchesAccountAndCoolsModel(t *testing.T) {
-	service, observer, access, calls := googleQuotaFixture(t)
+	service, observer, access, calls, _ := googleQuotaFixture(t)
 
 	status, body := googlePoolCall(t, service)
 	if status != http.StatusOK {
@@ -175,7 +177,7 @@ func TestGoogleRateLimitSwitchesAccountAndCoolsModel(t *testing.T) {
 
 // 快照里该模型所属分组已耗尽时不发送：一次尝试都不发生。
 func TestGoogleQuotaGateSkipsExhaustedAccount(t *testing.T) {
-	service, observer, access, calls := googleQuotaFixture(t)
+	service, observer, access, calls, _ := googleQuotaFixture(t)
 	service.SetGoogleQuotaGate(fakeGoogleGate{blocked: map[string]time.Time{
 		gateKey("acct_a", "gemini-test"): time.Now().Add(10 * time.Minute),
 	}})
@@ -196,7 +198,7 @@ func TestGoogleQuotaGateSkipsExhaustedAccount(t *testing.T) {
 
 // 同池全部耗尽时快速返回账号池冷却，不向已耗尽账号发送探测。
 func TestGoogleQuotaGateReportsPoolCooling(t *testing.T) {
-	service, observer, _, calls := googleQuotaFixture(t)
+	service, observer, _, calls, _ := googleQuotaFixture(t)
 	until := time.Now().Add(5 * time.Minute)
 	service.SetGoogleQuotaGate(fakeGoogleGate{blocked: map[string]time.Time{
 		gateKey("acct_a", "gemini-test"): until,
@@ -212,6 +214,44 @@ func TestGoogleQuotaGateReportsPoolCooling(t *testing.T) {
 	if got := calls.count(); got != 0 {
 		t.Fatalf("upstream calls = %d, want 0", got)
 	}
+}
+
+func TestGooglePoolHonorsTierPreferenceAndAccountSwitch(t *testing.T) {
+	service, _, access, _, db := googleQuotaFixture(t)
+	ctx := context.Background()
+	if _, err := db.Exec(`UPDATE accounts SET auth_plan=CASE id WHEN 'acct_a' THEN 'g1-ultra-tier' ELSE 'free-tier' END WHERE provider_id='builtin_google'`); err != nil {
+		t.Fatal(err)
+	}
+	settings := NewGoogleSettingsService(db)
+	// 服务读取的是持久化设置；旧队首 acct_a 会报 429，不应在首选可用时被访问。
+	if _, err := settings.SetPreferredSubscriptionTier(ctx, "g1-free-tier"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := settings.SetAccountRotationMode(ctx, "queue"); err != nil {
+		t.Fatal(err)
+	}
+	assertCall := func(wantStatus int, wantSequence string) {
+		t.Helper()
+		status, body := googlePoolCall(t, service)
+		if status != wantStatus || access.sequence() != wantSequence {
+			t.Fatalf("request = %d %s; accounts = %s (want %s)", status, body, access.sequence(), wantSequence)
+		}
+	}
+	assertCall(http.StatusOK, "acct_b")
+
+	blocked := map[string]time.Time{gateKey("acct_b", "gemini-test"): time.Now().Add(time.Hour)}
+	service.SetGoogleQuotaGate(fakeGoogleGate{blocked: blocked})
+	assertCall(http.StatusTooManyRequests, "acct_b,acct_a")
+	accounts := account.NewService(db, &testStore{})
+	if _, err := accounts.SetEnabled(ctx, "acct_b", false); err != nil {
+		t.Fatal(err)
+	}
+	delete(blocked, gateKey("acct_b", "gemini-test"))
+	assertCall(http.StatusTooManyRequests, "acct_b,acct_a")
+	if _, err := accounts.SetEnabled(ctx, "acct_b", true); err != nil {
+		t.Fatal(err)
+	}
+	assertCall(http.StatusOK, "acct_b,acct_a,acct_b")
 }
 
 // 只有 Google 订阅账号参与：API Key 共享项目额度，换号没有意义。

@@ -120,27 +120,30 @@ func (s *Service) SetEnabled(ctx context.Context, id string, enabled bool) (Item
 	if err := validateID(id); err != nil {
 		return Item{}, err
 	}
-	item, _, err := s.get(ctx, id)
+	// 开关是针对当前账号状态的独立操作。单连接内读取和更新版本，避免与令牌续期互相抢占旧版本。
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return Item{}, fmt.Errorf("account: begin set enabled: %w", err)
+	}
+	defer tx.Rollback()
+	item, _, err := readAccount(ctx, tx, id)
 	if err != nil {
 		return Item{}, err
 	}
-	timestamp, err := nowAfter(item.UpdatedAt)
-	if err != nil {
-		return Item{}, err
+	if item.Enabled != enabled {
+		timestamp, err := nowAfter(item.UpdatedAt)
+		if err != nil {
+			return Item{}, err
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE accounts SET enabled = ?, updated_at = ? WHERE id = ?`, enabled, timestamp, id); err != nil {
+			return Item{}, fmt.Errorf("account: set enabled: %w", err)
+		}
+		item.Enabled, item.UpdatedAt = enabled, timestamp
 	}
-	result, err := s.db.ExecContext(ctx, `UPDATE accounts SET enabled = ?, updated_at = ? WHERE id = ? AND updated_at = ?`, enabled, timestamp, id, item.UpdatedAt)
-	if err != nil {
-		return Item{}, fmt.Errorf("account: set enabled: %w", err)
+	if err := tx.Commit(); err != nil {
+		return Item{}, fmt.Errorf("account: commit set enabled: %w", err)
 	}
-	changed, err := result.RowsAffected()
-	if err != nil {
-		return Item{}, fmt.Errorf("account: set enabled result: %w", err)
-	}
-	if changed == 0 {
-		return Item{}, ErrConflict
-	}
-	item, _, err = s.get(ctx, id)
-	return item, err
+	return item, nil
 }
 
 // Delete removes account metadata, then its protected credential.

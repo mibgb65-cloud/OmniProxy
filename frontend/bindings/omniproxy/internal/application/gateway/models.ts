@@ -44,6 +44,7 @@ export interface FailoverSettings {
  */
 export interface GoogleSettings {
     "accountRotationMode": string;
+    "preferredSubscriptionTier": string;
 }
 
 /**

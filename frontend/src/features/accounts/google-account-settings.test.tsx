@@ -4,19 +4,30 @@ import userEvent from "@testing-library/user-event"
 import { beforeEach, expect, it, vi } from "vitest"
 import { I18nProvider } from "../../i18n/provider"
 import { useUIStore } from "../../stores/ui-store"
-import { getGoogleSettings, setGoogleAccountRotationMode } from "../../services/google-settings"
+import {
+  getGoogleSettings,
+  setGoogleAccountRotationMode,
+  setGooglePreferredSubscriptionTier,
+} from "../../services/google-settings"
 import { GoogleAccountSettings } from "./google-account-settings"
 
 vi.mock("../../services/google-settings", () => ({
   getGoogleSettings: vi.fn(),
   setGoogleAccountRotationMode: vi.fn(),
+  setGooglePreferredSubscriptionTier: vi.fn(),
 }))
 
 beforeEach(() => {
   vi.clearAllMocks()
   useUIStore.setState({ language: "zh" })
-  vi.mocked(getGoogleSettings).mockResolvedValue({ accountRotationMode: "queue" })
-  vi.mocked(setGoogleAccountRotationMode).mockResolvedValue({ accountRotationMode: "balanced" })
+  vi.mocked(getGoogleSettings).mockResolvedValue({
+    accountRotationMode: "queue",
+    preferredSubscriptionTier: "none",
+  })
+  vi.mocked(setGoogleAccountRotationMode).mockResolvedValue({
+    accountRotationMode: "balanced",
+    preferredSubscriptionTier: "none",
+  })
 })
 
 async function setup() {
@@ -40,8 +51,11 @@ it("saves balanced mode and keeps the confirmed choice on reopening", async () =
   expect(screen.getByText(/只对 Google AI 订阅账号生效/)).toBeInTheDocument()
   await user.click(screen.getByRole("radio", { name: "平衡切换" }))
   await waitFor(() => expect(screen.getByRole("radio", { name: "平衡切换" })).toBeChecked())
-  expect(setGoogleAccountRotationMode).toHaveBeenCalledWith("balanced", expect.anything())
-  expect(client.getQueryData(["google-settings"])).toEqual({ accountRotationMode: "balanced" })
+  expect(setGoogleAccountRotationMode).toHaveBeenCalledWith("balanced")
+  expect(client.getQueryData(["google-settings"])).toEqual({
+    accountRotationMode: "balanced",
+    preferredSubscriptionTier: "none",
+  })
   await user.click(screen.getByRole("button", { name: "关闭 Google 账号设置" }))
   await user.click(screen.getByRole("button", { name: "Google 账号设置" }))
   expect(screen.getByRole("radio", { name: "平衡切换" })).toBeChecked()
@@ -58,8 +72,8 @@ it("keeps the saved mode and hides backend details when saving fails", async () 
   expect(screen.getByRole("radio", { name: "队列轮换" })).toBeChecked()
 })
 
-it("locks both choices while saving", async () => {
-  let finish!: (value: { accountRotationMode: string }) => void
+it("locks the rotation and tier choices while saving", async () => {
+  let finish!: (value: Awaited<ReturnType<typeof getGoogleSettings>>) => void
   vi.mocked(setGoogleAccountRotationMode).mockImplementation(
     () =>
       new Promise((resolve) => {
@@ -70,8 +84,30 @@ it("locks both choices while saving", async () => {
   await waitFor(() => expect(screen.getByRole("radio", { name: "平衡切换" })).toBeEnabled())
   await user.click(screen.getByRole("radio", { name: "平衡切换" }))
   expect(screen.getByRole("radio", { name: "队列轮换" })).toBeDisabled()
-  await act(async () => finish({ accountRotationMode: "balanced" }))
+  expect(screen.getByRole("combobox", { name: "优先使用的订阅档位" })).toBeDisabled()
+  await act(async () =>
+    finish({ accountRotationMode: "balanced", preferredSubscriptionTier: "none" }),
+  )
   await waitFor(() => expect(screen.getByRole("radio", { name: "平衡切换" })).toBeChecked())
+})
+
+it("saves a preferred tier and supports clearing it without changing the rotation", async () => {
+  vi.mocked(setGooglePreferredSubscriptionTier).mockImplementation(async (tier) => ({
+    accountRotationMode: "queue",
+    preferredSubscriptionTier: tier,
+  }))
+  const { user } = await setup()
+  const preference = screen.getByRole("combobox", { name: "优先使用的订阅档位" })
+  await waitFor(() => expect(preference).toHaveTextContent("不指定档位"))
+  await user.click(preference)
+  await user.click(screen.getByRole("option", { name: "Ultra 5x" }))
+  expect(setGooglePreferredSubscriptionTier).toHaveBeenLastCalledWith("g1-ultra-lite-tier")
+  await waitFor(() => expect(preference).toHaveTextContent("Ultra 5x"))
+  await user.click(preference)
+  await user.click(screen.getByRole("option", { name: "不指定档位" }))
+  expect(setGooglePreferredSubscriptionTier).toHaveBeenLastCalledWith("none")
+  await waitFor(() => expect(preference).toHaveTextContent("不指定档位"))
+  expect(screen.getByRole("radio", { name: "队列轮换" })).toBeChecked()
 })
 
 it("shows a stable load error instead of allowing changes", async () => {

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next"
 import { cn } from "../../lib/utils"
+import { googleSubscriptionTiers } from "../google/google-subscription-tiers"
 
 const planColors: Record<string, string> = {
   free: "border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200",
@@ -28,11 +29,8 @@ const planColors: Record<string, string> = {
 // 只能按 id 区分（g1-ultra-lite-tier = 5x，g1-ultra-tier = 20x）。
 // 只映射已知档位；未列出的标识保留原文，不推断价格、额度或等级。
 const planTiers: Record<string, string> = {
-  "g1-ultra-tier": "Ultra 20x",
-  "g1-ultra-lite-tier": "Ultra 5x",
-  "g1-pro-tier": "Pro",
-  "g1-free-tier": "Free",
-  "free-tier": "Free",
+  ...googleSubscriptionTiers,
+  "free-tier": googleSubscriptionTiers["g1-free-tier"],
 }
 
 export function SubscriptionPlanBadge({ plan }: { plan?: string }) {
