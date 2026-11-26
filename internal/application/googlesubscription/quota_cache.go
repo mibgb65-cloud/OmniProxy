@@ -68,11 +68,10 @@ func (s *QuotaCache) Save(ctx context.Context, item account.Item, version string
 	}
 	if previous != nil {
 		oldTime, _ := time.Parse(time.RFC3339Nano, previous.FetchedAt)
-		newTime, _ := time.Parse(time.RFC3339Nano, value.FetchedAt)
-		if newTime.Before(oldTime) {
+		if stamp.Before(oldTime) {
 			return *previous, nil
 		}
-		value = mergeQuotaSnapshot(*previous, value)
+		value = mergeQuotaSnapshot(*previous, value, stamp)
 	}
 	if len(value.Groups) == 0 {
 		return value, nil

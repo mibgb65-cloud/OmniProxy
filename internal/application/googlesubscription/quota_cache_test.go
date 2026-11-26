@@ -60,6 +60,80 @@ func TestGoogleQuotaPersistsAcrossDatabaseReopenAndRetainsMissingFields(t *testi
 	}
 }
 
+func TestGoogleQuotaRetentionRespectsWindowBoundaries(t *testing.T) {
+	const fetchedAt = "2026-11-26T12:30:00Z"
+	const future = "2026-11-26T17:30:00Z"
+	stamp, err := time.Parse(time.RFC3339, fetchedAt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name            string
+		saved, reported string
+		missing         string
+		wantReset       string
+		wantPercent     bool
+		wantRetained    bool
+	}{
+		{name: "at reset without metrics", saved: fetchedAt},
+		{name: "explicit expired time stays official", saved: fetchedAt, reported: fetchedAt, wantReset: fetchedAt},
+		{name: "future window retained", saved: future, wantReset: future, wantPercent: true, wantRetained: true},
+		{name: "new reset cannot anchor old unknown window", reported: future, wantReset: future},
+		{name: "missing expired bucket", saved: fetchedAt, missing: "bucket", wantRetained: true},
+		{name: "missing expired group", saved: fetchedAt, missing: "group", wantRetained: true},
+		{name: "missing future group", saved: future, missing: "group", wantReset: future, wantPercent: true, wantRetained: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			old := antigravity.Quota{Groups: []antigravity.QuotaGroup{{
+				Name: "Claude and GPT models",
+				Buckets: []antigravity.QuotaBucket{{
+					ID: "third-party-5h", Window: "5h", ResetsAt: tc.saved, RemainingPercent: new(float64),
+				}},
+			}}}
+			next := antigravity.Quota{Groups: []antigravity.QuotaGroup{{
+				Name: "Claude and GPT models",
+				Buckets: []antigravity.QuotaBucket{{
+					ID: "third-party-5h", Window: "5h", ResetsAt: tc.reported,
+				}},
+			}}}
+			switch tc.missing {
+			case "bucket":
+				next.Groups[0].Buckets = []antigravity.QuotaBucket{}
+			case "group":
+				next.Groups[0] = antigravity.QuotaGroup{Name: "Gemini Models", Buckets: []antigravity.QuotaBucket{}}
+			}
+			merged := mergeQuotaSnapshot(old, next, stamp)
+			group := merged.Groups[len(merged.Groups)-1]
+			if group.Name != old.Groups[0].Name || len(group.Buckets) != 1 {
+				t.Fatalf("lost retained quota shape: %+v", merged)
+			}
+			got := group.Buckets[0]
+			if got.ResetsAt != tc.wantReset || (got.RemainingPercent != nil) != tc.wantPercent || merged.FromCache != tc.wantRetained {
+				t.Fatalf("unexpected merged window: %+v, retained = %v", got, merged.FromCache)
+			}
+			if old.Groups[0].Buckets[0].ResetsAt != tc.saved || old.Groups[0].Buckets[0].RemainingPercent == nil {
+				t.Fatal("historical snapshot was modified")
+			}
+		})
+	}
+}
+
+func TestGoogleQuotaEmptyRefreshKeepsHistoricalSnapshot(t *testing.T) {
+	ctx := context.Background()
+	s, item, version, previous := cachedQuotaFixture(t)
+	previous, err := s.quotaCache.Save(ctx, item, version, previous)
+	if err != nil {
+		t.Fatal(err)
+	}
+	next := antigravity.Quota{FetchedAt: "2026-10-25T12:01:00Z", Groups: []antigravity.QuotaGroup{}}
+	got, err := s.quotaCache.Save(ctx, item, version, next)
+	if err != nil || !got.FromCache || got.FetchedAt != previous.FetchedAt ||
+		len(got.Groups) != 1 || len(got.Groups[0].Buckets) != 1 ||
+		got.Groups[0].Buckets[0].ResetsAt != previous.Groups[0].Buckets[0].ResetsAt {
+		t.Fatalf("empty refresh disguised or cleared historical data: %+v, %v", got, err)
+	}
+}
+
 func TestGoogleQuotaAuthorizationRotationAndDeletionBoundaries(t *testing.T) {
 	for _, change := range []string{"rotate", "relogin", "logout", "email", "delete"} {
 		t.Run(change, func(t *testing.T) {

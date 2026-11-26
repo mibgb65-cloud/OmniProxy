@@ -72,6 +72,43 @@ func TestQuotaRejectsNonGoogleAccountBeforeNetwork(t *testing.T) {
 	}
 }
 
+func TestQuotaRefreshDoesNotRestoreExpiredReset(t *testing.T) {
+	ctx := context.Background()
+	s, item, version, previous := cachedQuotaFixture(t)
+	previous.Groups[0] = antigravity.QuotaGroup{
+		Name: "Claude and GPT models",
+		Buckets: []antigravity.QuotaBucket{{
+			ID: "third-party-5h", Window: "5h", RemainingPercent: new(float64), ResetsAt: "2026-10-20T13:00:00Z",
+		}},
+	}
+	if _, err := s.quotaCache.Save(ctx, item, version, previous); err != nil {
+		t.Fatal(err)
+	}
+	s.client = antigravity.New(roundTrip(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Path != "/v1internal:retrieveUserQuotaSummary" {
+			t.Fatalf("unexpected quota endpoint: %s", r.URL.Path)
+		}
+		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(`{"groups":[{"displayName":"Claude and GPT models","buckets":[{"bucketId":"third-party-5h","window":"5h","remainingFraction":1}]}]}`))}, nil
+	}))
+	next, err := s.ReadQuota(ctx, item.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(next.Groups) != 1 || len(next.Groups[0].Buckets) != 1 {
+		t.Fatalf("unexpected refreshed quota shape: %+v", next)
+	}
+	got := next.Groups[0].Buckets[0]
+	if next.FromCache || next.FetchedAt == previous.FetchedAt || got.ResetsAt != "" ||
+		got.RemainingPercent == nil || *got.RemainingPercent != 100 {
+		t.Fatalf("unexpected refreshed quota: %+v", next)
+	}
+	cached, err := s.CachedQuota(ctx, item.ID)
+	if err != nil || cached == nil || cached.FetchedAt != next.FetchedAt ||
+		len(cached.Groups) != 1 || len(cached.Groups[0].Buckets) != 1 || cached.Groups[0].Buckets[0].ResetsAt != "" {
+		t.Fatalf("expired reset was persisted: %+v, %v", cached, err)
+	}
+}
+
 func TestAccountModelsRejectNewAuthorizationDuringRead(t *testing.T) {
 	manager, _ := setupService(t)
 	cred := quotaCredential()

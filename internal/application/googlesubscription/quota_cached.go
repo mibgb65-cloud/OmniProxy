@@ -2,6 +2,7 @@ package googlesubscription
 
 import (
 	"context"
+	"time"
 
 	"omniproxy/internal/application/account"
 	"omniproxy/internal/provider/antigravity"
@@ -33,7 +34,7 @@ func (s *Service) persistQuota(ctx context.Context, item account.Item, version s
 	return s.quotaCache.Save(ctx, item, version, value)
 }
 
-func mergeQuotaSnapshot(old, next antigravity.Quota) antigravity.Quota {
+func mergeQuotaSnapshot(old, next antigravity.Quota, fetchedAt time.Time) antigravity.Quota {
 	if len(next.Groups) == 0 {
 		return old
 	}
@@ -46,19 +47,25 @@ func mergeQuotaSnapshot(old, next antigravity.Quota) antigravity.Quota {
 			}
 		}
 		if groupIndex < 0 {
+			buckets := make([]antigravity.QuotaBucket, len(previous.Buckets))
+			for i, bucket := range previous.Buckets {
+				buckets[i] = retainQuotaBucket(bucket, fetchedAt)
+			}
+			previous.Buckets = buckets
 			next.Groups = append(next.Groups, previous)
 			next.FromCache = true
 			continue
 		}
 		for _, saved := range previous.Buckets {
+			saved = retainQuotaBucket(saved, fetchedAt)
 			found := false
 			for index, bucket := range next.Groups[groupIndex].Buckets {
 				if bucket.ID != saved.ID {
 					continue
 				}
 				found = true
-				// 新重置窗口不能继承旧窗口的百分比。
-				if bucket.Window != saved.Window || bucket.ResetsAt != "" && saved.ResetsAt != "" && bucket.ResetsAt != saved.ResetsAt {
+				// 上游明确给出重置时间时，只有已知是同一窗口才能补用旧比例。
+				if bucket.Window != saved.Window || bucket.ResetsAt != "" && bucket.ResetsAt != saved.ResetsAt {
 					break
 				}
 				if bucket.RemainingPercent == nil && saved.RemainingPercent != nil {
@@ -78,4 +85,12 @@ func mergeQuotaSnapshot(old, next antigravity.Quota) antigravity.Quota {
 		}
 	}
 	return next
+}
+
+func retainQuotaBucket(bucket antigravity.QuotaBucket, fetchedAt time.Time) antigravity.QuotaBucket {
+	// 成功读取新快照后，保留暂缺窗口的名称，但绝不能把已过重置时间的旧数据拼进新窗口。
+	if reset, err := time.Parse(time.RFC3339Nano, bucket.ResetsAt); err == nil && !reset.After(fetchedAt) {
+		bucket.ResetsAt, bucket.RemainingPercent = "", nil
+	}
+	return bucket
 }
