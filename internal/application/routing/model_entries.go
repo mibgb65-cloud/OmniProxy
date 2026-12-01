@@ -4,6 +4,7 @@ import (
 	"context"
 
 	catalog "omniproxy/internal/core/modelcatalog"
+	core "omniproxy/internal/core/routing"
 	"omniproxy/internal/provider/atria"
 	"omniproxy/internal/provider/deepseek"
 	"omniproxy/internal/provider/dumate"
@@ -34,6 +35,10 @@ func (s *Service) catalog(ctx context.Context, legacyChannels bool) ([]catalog.E
 	if err != nil {
 		return nil, err
 	}
+	return catalogEntries(data, rules, legacyChannels)
+}
+
+func catalogEntries(data snapshot, rules []core.Rule, legacyChannels bool) ([]catalog.Entry, error) {
 	ids := originalModels(data)
 	if legacyChannels {
 		for _, model := range data.models {

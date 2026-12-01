@@ -184,6 +184,13 @@ export function AgentInstallationsRefresh(): $CancellablePromise<agentinstall$0.
 }
 
 /**
+ * AgentLaunchAntigravityCLI 仅在用户选择工作目录后启动交互 CLI，不接管默认登录配置。
+ */
+export function AgentLaunchAntigravityCLI(english: boolean): $CancellablePromise<boolean> {
+    return $Call.ByID(3262732693, english);
+}
+
+/**
  * AgentOpenClaudeCode 打开官方 Code 编程入口，不附带任务、项目路径或凭据。
  */
 export function AgentOpenClaudeCode(): $CancellablePromise<void> {

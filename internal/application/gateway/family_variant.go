@@ -22,7 +22,7 @@ func (s *Service) applyFamilyVariant(ctx context.Context, request proxy.Request)
 	if s.router == nil || request.Model == "" {
 		return request, false, nil
 	}
-	entries, err := s.Catalog(ctx)
+	entries, err := s.requestCatalog(ctx, request)
 	if err != nil {
 		return request, false, nil
 	}
@@ -60,7 +60,7 @@ func (s *Service) applyRequestedFamilyVariant(ctx context.Context, request proxy
 	if _, variantShaped := catalog.EffortVariantSuffix(request.Model); variantShaped {
 		return request, nil
 	}
-	entries, err := s.Catalog(ctx)
+	entries, err := s.requestCatalog(ctx, request)
 	if err != nil {
 		// 目录不可用时不改写请求；后面的路由解析仍会给出明确失败码。
 		return request, nil

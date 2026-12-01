@@ -41,7 +41,7 @@ func (s *Service) Transparent(ctx context.Context, request proxy.PassthroughRequ
 	if model == "" {
 		return true
 	}
-	decision, _, _, err := s.resolvePreview(ctx, model)
+	decision, _, _, err := s.resolvePreview(ctx, proxy.Request{Model: model})
 	if err != nil || !decision.Routable {
 		return true
 	}
@@ -66,7 +66,7 @@ func (s *Service) OpenPassthrough(ctx context.Context, request proxy.Passthrough
 	if model == "" || s.router == nil {
 		return s.openFallbackSession(ctx, model, effort, "")
 	}
-	decision, candidates, fixed, err := s.resolvePreview(ctx, model)
+	decision, candidates, fixed, err := s.resolvePreview(ctx, proxy.Request{Model: model})
 	if err != nil {
 		return nil, proxy.Failure("routing_configuration_unavailable", 503)
 	}

@@ -133,6 +133,7 @@ type Reliability struct {
 }
 
 type UsageInfo struct {
+	AntigravityCLI *ClientUsage    `json:"antigravityCLI,omitempty"`
 	ProviderModels []ProviderModel `json:"providerModels,omitempty"`
 	Previous       Summary         `json:"previous"`
 	Cache          CacheUsage      `json:"cache"`

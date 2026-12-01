@@ -10,6 +10,8 @@ import (
 	"strings"
 )
 
+const AntigravityCLI = "antigravity-cli"
+
 // bindings 是客户端 → 入口前缀的唯一真相；多个客户端可共用一个前缀。
 var bindings = []struct {
 	client string
@@ -28,6 +30,7 @@ var bindings = []struct {
 	{"pi", "/pi"},
 	{"factory-droid", "/factory-droid"},
 	{"goose", "/goose"},
+	{AntigravityCLI, "/agy"},
 }
 
 // prefixClients 是前缀 → 允许的客户端集合，启动时从 bindings 派生。

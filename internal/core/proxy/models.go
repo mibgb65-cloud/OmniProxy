@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"omniproxy/internal/core/agentendpoint"
 	catalog "omniproxy/internal/core/modelcatalog"
 	"omniproxy/internal/core/routing"
 )
@@ -80,7 +81,21 @@ func (s *Server) catalogEntries(ctx context.Context) ([]catalog.Entry, error) {
 }
 
 func (s *Server) writeModelCatalog(w http.ResponseWriter, r *http.Request, codex bool, client string) {
-	entries, err := s.catalogEntries(r.Context())
+	ctx := r.Context()
+	var entries []catalog.Entry
+	var err error
+	if client == agentendpoint.AntigravityCLI {
+		source, ok := s.opts.Upstream.(interface {
+			AntigravityCLICatalog(context.Context) ([]catalog.Entry, error)
+		})
+		if !ok {
+			writeFailure(w, Failure("model_catalog_unavailable", 503))
+			return
+		}
+		entries, err = source.AntigravityCLICatalog(ctx)
+	} else {
+		entries, err = s.catalogEntries(ctx)
+	}
 	if err != nil {
 		writeFailure(w, safeFailure(r.Context(), err))
 		return
@@ -88,7 +103,7 @@ func (s *Server) writeModelCatalog(w http.ResponseWriter, r *http.Request, codex
 	var body []byte
 	if codex {
 		body, err = catalog.CodexJSON(entries)
-	} else if r.URL.Query().Get("format") == "antigravity" {
+	} else if client == agentendpoint.AntigravityCLI || r.URL.Query().Get("format") == "antigravity" {
 		body, err = catalog.AntigravityJSON(entries)
 	} else {
 		body, err = s.modelListJSON(entries, r.URL.Query())

@@ -1,5 +1,13 @@
 # Architecture Overview
 
+## Antigravity CLI 多账号池（2026-12-01）
+
+`agentinstall` 为 Windows 的交互 `agy` 子进程注入官方网关环境变量和会话覆盖参数；
+不写桌面端／CLI 原配置。`agentendpoint` 的 `/agy` 固定前缀和独立 Key 绑定
+`antigravity-cli`；`routing` 的目录与路由共享只含已启用 Google 订阅账号的快照。
+复用 Chat SSE 转发、现有订阅账号轮换及上游用量采集。迁移 056 的客户端汇总按请求
+事务累计已报告的差值，不依赖保留的请求明细，不读取 CLI 会话文件。
+
 ## 请求正文记录与 XLSX 导出（2026-11-19）
 
 迁移 053／054 在保留设置表增加默认关闭的 `record_content` 开关，并新增与请求 ID 一对一的

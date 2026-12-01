@@ -181,6 +181,19 @@ Google 账号支持普通 Gemini API Key 和独立 Antigravity 订阅登录。�
   等 `AGY_LLM_GATEWAY_*` 变量，它们优先于用户设置文件，本机卡片写入不会生效；
   当前版本不自动改写这些外部配置。
 
+## Antigravity CLI
+
+- Windows 已安装 `agy`、启用至少一个 Google 订阅账号并同步模型后，启动本地网关，
+  在「网关 → 本地 Agent 接入 → Antigravity CLI」选择工作目录并启动。终端可用 `/model`
+  切换当前 Google 订阅目录中的模型；账号和目录更新后重新启动 CLI 可刷新选项。
+- 该会话使用独立的本机接入 Key、`/agy/v1/chat/completions` 和 Google 订阅原生模型。
+  复用谷歌订阅的轮换方式、首选档位、额度预判和故障切换；不使用 Google API Key
+  账号、不匹配全局模型别名，也不会切换到其他提供商。
+- 网关地址、Key、模型与内部档位映射只注入新进程。不会改写 `agy` 设置、PowerShell
+  配置、系统代理或 Google 凭据；原来单独运行 `agy` 的行为不变。网关端口变动后须重新启动该会话。
+- 请求明细的 Agent 列显示「Antigravity CLI」。用量页单独累计经网关的请求数及上游
+  已报告的 Token；它是全局网关用量的子集，不包含直接调用 Google 或旧 CLI 会话。
+
 ## 失败排查
 
 - 客户端出现 “API key was rejected” 不足以证明 Google API Key 失效。先查看网关

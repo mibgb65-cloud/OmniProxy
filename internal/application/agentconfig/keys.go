@@ -19,8 +19,11 @@ func (s *Service) Key(ctx context.Context, client string) ([]byte, error) {
 	return s.key(ctx, client)
 }
 func (s *Service) key(ctx context.Context, client string) ([]byte, error) {
-	if _, err := s.path(client); err != nil {
-		return nil, err
+	// CLI 只通过子进程环境接入，不是文件型客户端。
+	if client != agentendpoint.AntigravityCLI {
+		if _, err := s.path(client); err != nil {
+			return nil, err
+		}
 	}
 	var ref string
 	err := s.db.QueryRowContext(ctx, `SELECT credential_ref FROM agent_connections WHERE client=?`, client).Scan(&ref)
@@ -60,7 +63,7 @@ func (s *Service) Client(ctx context.Context, key string) (string, bool) {
 		return "", false
 	}
 	// 只接受当前受支持客户端的 Key，历史诊断凭据不能继续访问网关。
-	rows, err := s.db.QueryContext(ctx, `SELECT client, credential_ref FROM agent_connections WHERE enabled=1 AND client IN ('codex','claude','claude-desktop','opencode','harness-web','harness-desktop','kilocode','qwen-code','mimo-code','kimi-code','pi','factory-droid','goose','antigravity') LIMIT 14`)
+	rows, err := s.db.QueryContext(ctx, `SELECT client, credential_ref FROM agent_connections WHERE enabled=1 AND client IN ('codex','claude','claude-desktop','opencode','harness-web','harness-desktop','kilocode','qwen-code','mimo-code','kimi-code','pi','factory-droid','goose','antigravity',?) LIMIT 15`, agentendpoint.AntigravityCLI)
 	if err != nil {
 		return "", false
 	}

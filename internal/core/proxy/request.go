@@ -22,9 +22,9 @@ func ParseAntigravityRequest(body []byte) (Request, error) {
 	return parseChatRequest(body, MaxResponsesRequestBytes, MaxResponsesRequestBytes)
 }
 
-// ParseClientRequest 只对桌面端放宽 Chat 容量，其他客户端保持既有边界。
+// ParseClientRequest 只对 Antigravity 放宽 Chat 容量，其他客户端保持既有边界。
 func ParseClientRequest(client, path string, body []byte) (Request, error) {
-	if client == "antigravity" && path == "/v1/chat/completions" {
+	if isAntigravityClient(client) && path == "/v1/chat/completions" {
 		return ParseAntigravityRequest(body)
 	}
 	return ParseProtocolRequest(body, path)

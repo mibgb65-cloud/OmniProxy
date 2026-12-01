@@ -1,6 +1,14 @@
 package proxy
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"omniproxy/internal/core/agentendpoint"
+)
+
+func isAntigravityClient(client string) bool {
+	return client == "antigravity" || client == agentendpoint.AntigravityCLI
+}
 
 // antigravityDroppedChatFields 是 Antigravity 桌面端会带、但 Google 订阅的
 // Chat 适配器明确不接受的字段。只在这个客户端上剥离，其他客户端的请求语义
@@ -12,7 +20,7 @@ var antigravityDroppedChatFields = []string{"service_tier", "metadata", "store"}
 
 // NormalizeClientBody 按客户端规整已读取的正文；只处理有明确依据的字段。
 func NormalizeClientBody(client string, body []byte) ([]byte, error) {
-	if client != "antigravity" {
+	if !isAntigravityClient(client) {
 		return body, nil
 	}
 	var fields map[string]json.RawMessage
@@ -41,7 +49,7 @@ func NormalizeClientBody(client string, body []byte) ([]byte, error) {
 // 档位已经在选型时用掉：上游只接受具体型号（…-high），Google 订阅适配器的生成参数
 // 又是白名单校验，残留的 reasoning_effort／output_config.effort 会被直接拒绝。
 func StripClientEffort(client, protocol string, body []byte) ([]byte, error) {
-	if client != "antigravity" {
+	if !isAntigravityClient(client) {
 		return body, nil
 	}
 	var fields map[string]json.RawMessage

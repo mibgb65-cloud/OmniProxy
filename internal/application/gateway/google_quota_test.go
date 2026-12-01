@@ -60,6 +60,11 @@ func (g fakeGoogleGate) BlockedUntil(_ context.Context, accountID, _, model stri
 // 上游对 acct_a 返回 429，对 acct_b 返回一次成功响应。
 func googleQuotaFixture(t *testing.T) (*Service, *activity.Service, *googlePoolAccess, *callLog, *sql.DB) {
 	t.Helper()
+	return googleQuotaFixtureWithAuth(t, nil)
+}
+
+func googleQuotaFixtureWithAuth(t *testing.T, authorize func(context.Context, string) (string, bool)) (*Service, *activity.Service, *googlePoolAccess, *callLog, *sql.DB) {
+	t.Helper()
 	ctx := context.Background()
 	db, err := database.Open(database.Config{Path: filepath.Join(t.TempDir(), "google-quota.db")})
 	if err != nil {
@@ -81,7 +86,7 @@ func googleQuotaFixture(t *testing.T) (*Service, *activity.Service, *googlePoolA
 	}
 	providers, accounts := provider.NewService(db), account.NewService(db, &testStore{})
 	observer := activity.New(db)
-	service := New(proxy.Options{Observer: observer}, providers, accounts, nil)
+	service := New(proxy.Options{Observer: observer, Authorize: authorize}, providers, accounts, nil)
 	service.SetGoogleSettings(NewGoogleSettingsService(db).Read)
 	access := &googlePoolAccess{}
 	service.SetGoogleSubscription(access)
@@ -94,8 +99,12 @@ func googleQuotaFixture(t *testing.T) (*Service, *activity.Service, *googlePoolA
 				Body:   io.NopCloser(strings.NewReader(`{"error":{"message":"rate limited"}}`))}, nil
 		}
 		body := `{"response":{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":4,"candidatesTokenCount":1,"totalTokenCount":5}}}`
+		contentType := "application/json"
+		if strings.HasSuffix(r.URL.Path, ":streamGenerateContent") {
+			contentType, body = "text/event-stream", "data: "+body+"\n\n"
+		}
 		return &http.Response{StatusCode: http.StatusOK,
-			Header: http.Header{"Content-Type": {"application/json"}},
+			Header: http.Header{"Content-Type": {contentType}},
 			Body:   io.NopCloser(strings.NewReader(body))}, nil
 	}))
 	router := routes.New(db, providers, accounts)

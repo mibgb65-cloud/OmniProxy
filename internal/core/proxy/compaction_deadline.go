@@ -43,7 +43,7 @@ const antigravityTimeout = 10 * time.Minute
 
 func (s *Server) clientRequestTimeout(client string, request Request) time.Duration {
 	timeout := s.requestTimeout(request)
-	if client == "antigravity" && timeout < antigravityTimeout {
+	if isAntigravityClient(client) && timeout < antigravityTimeout {
 		return antigravityTimeout
 	}
 	return timeout

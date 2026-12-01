@@ -7,6 +7,7 @@ import (
 
 	accountmodel "omniproxy/internal/application/account"
 	routes "omniproxy/internal/application/routing"
+	"omniproxy/internal/core/agentendpoint"
 	"omniproxy/internal/core/proxy"
 	core "omniproxy/internal/core/routing"
 	"omniproxy/internal/provider/deepseek"
@@ -66,6 +67,9 @@ func (s *Service) RouteRequest(ctx context.Context, request proxy.Request) (prox
 		selection = model
 	}
 	if s.router == nil {
+		if request.Client == agentendpoint.AntigravityCLI {
+			return request, proxy.Failure("routing_configuration_unavailable", 503)
+		}
 		return request, nil
 	}
 	// 家族名 + 明确档位必须在选服务商之前换成真实变体：否则发布裸型号的中转站会
@@ -75,7 +79,7 @@ func (s *Service) RouteRequest(ctx context.Context, request proxy.Request) (prox
 		return request, err
 	}
 	request = updated
-	decision, candidates, fixed, err := s.resolvePreview(ctx, request.Model)
+	decision, candidates, fixed, err := s.resolvePreview(ctx, request)
 	if err != nil {
 		return request, proxy.Failure("routing_configuration_unavailable", 503)
 	}
@@ -87,7 +91,7 @@ func (s *Service) RouteRequest(ctx context.Context, request proxy.Request) (prox
 		}
 		if applied {
 			request = updated
-			decision, candidates, fixed, err = s.resolvePreview(ctx, request.Model)
+			decision, candidates, fixed, err = s.resolvePreview(ctx, request)
 			if err != nil {
 				return request, proxy.Failure("routing_configuration_unavailable", 503)
 			}
@@ -101,7 +105,7 @@ func (s *Service) RouteRequest(ctx context.Context, request proxy.Request) (prox
 		}
 		if applied {
 			request = updated
-			decision, candidates, fixed, err = s.resolvePreview(ctx, request.Model)
+			decision, candidates, fixed, err = s.resolvePreview(ctx, request)
 			if err != nil {
 				return request, proxy.Failure("routing_configuration_unavailable", 503)
 			}
@@ -144,9 +148,22 @@ func (s *Service) RouteRequest(ctx context.Context, request proxy.Request) (prox
 	request.Effort = proxy.ReasoningEffort(request.Protocol, request.Body)
 	// 档位变体（Google 的 “…-low” 等）在目录里已折叠成一行模型；请求时必须换回
 	// 实际存在的上游型号，适配器才不会收到它不认识的档位字段。
+	baseModel := request.Model
 	request, err = s.applyEffortVariant(ctx, request)
 	if err != nil {
 		return request, err
+	}
+	if request.Client == agentendpoint.AntigravityCLI && request.Model != baseModel {
+		// 不同订阅账号的档位目录可能不同：按实际变体重新取同池候选。
+		target, candidates, fixed, err := s.resolvePreview(ctx, request)
+		if err != nil {
+			return request, proxy.Failure("routing_configuration_unavailable", 503)
+		}
+		if !target.Routable {
+			return request, proxy.Failure("unsupported_model", 400)
+		}
+		request.ProviderID, request.AccountID, request.AccountUpdatedAt = target.ProviderID, target.AccountID, target.AccountUpdatedAt
+		request.Candidates, request.FixedAccount = candidates, fixed
 	}
 	// Codex 入口改走协议处理时，客户端正文仍按 OpenAI 契约构造，需要按目标服务商适配。
 	if err := s.adaptCodexEntryBody(ctx, &request); err != nil {
@@ -156,11 +173,23 @@ func (s *Service) RouteRequest(ctx context.Context, request proxy.Request) (prox
 }
 
 // resolvePreview 只解析一次路由决策；候选账号每次重新生成，重试时不叠加。
-func (s *Service) resolvePreview(ctx context.Context, model string) (routes.Preview, []proxy.AccountCandidate, bool, error) {
-	if source, ok := s.router.(interface {
+func (s *Service) resolvePreview(ctx context.Context, request proxy.Request) (routes.Preview, []proxy.AccountCandidate, bool, error) {
+	var resolve func(context.Context, string) (routes.Plan, error)
+	if request.Client == agentendpoint.AntigravityCLI {
+		source, ok := s.router.(interface {
+			ResolveAntigravityCLI(context.Context, string) (routes.Plan, error)
+		})
+		if !ok {
+			return routes.Preview{}, nil, false, proxy.Failure("routing_configuration_unavailable", 503)
+		}
+		resolve = source.ResolveAntigravityCLI
+	} else if source, ok := s.router.(interface {
 		ResolvePlan(context.Context, string) (routes.Plan, error)
 	}); ok {
-		plan, err := source.ResolvePlan(ctx, model)
+		resolve = source.ResolvePlan
+	}
+	if resolve != nil {
+		plan, err := resolve(ctx, request.Model)
 		if err != nil {
 			return routes.Preview{}, nil, false, err
 		}
@@ -170,7 +199,7 @@ func (s *Service) resolvePreview(ctx context.Context, model string) (routes.Prev
 		}
 		return plan.Decision, candidates, plan.Fixed, nil
 	}
-	decision, err := s.router.Resolve(ctx, model)
+	decision, err := s.router.Resolve(ctx, request.Model)
 	if err != nil {
 		return routes.Preview{}, nil, false, err
 	}
@@ -237,6 +266,10 @@ func (s *Service) selectRoutedTarget(ctx context.Context, request proxy.Request)
 		}
 		for _, account := range accounts {
 			if account.ID == request.AccountID && account.ProviderID == provider.ID && account.Enabled {
+				if request.Client == agentendpoint.AntigravityCLI &&
+					(provider.Kind != "google" || account.AuthMethod != accountmodel.AuthSubscription || account.AuthState != "authenticated") {
+					return target{}, proxy.Failure("route_configuration_changed", 503)
+				}
 				if request.AccountUpdatedAt != "" && account.UpdatedAt != request.AccountUpdatedAt {
 					return target{}, proxy.Failure("route_configuration_changed", 503)
 				}

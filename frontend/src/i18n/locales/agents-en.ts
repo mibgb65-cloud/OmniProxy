@@ -19,6 +19,18 @@ export const agentsEn = {
   "agents.mode.antigravity": "Antigravity gateway catalog",
   "agents.antigravityGroup": "Antigravity",
   "agents.antigravityTitle": "Antigravity desktop",
+  "agents.antigravityCLITitle": "Antigravity CLI",
+  "agents.antigravityCLINote":
+    "Launch agy with the Google subscription account pool. Only this session is affected; its usage is tracked separately.",
+  "agents.antigravityCLILaunch": "Choose folder and launch CLI",
+  "agents.antigravityCLIMissing":
+    "agy was not found. Install the official Windows CLI and try again.",
+  "agents.antigravityCLIGatewayStopped": "Start the local gateway first.",
+  "agents.antigravityCLINoModels":
+    "No Google subscription models are available. Enable an account and sync its model catalog first.",
+  "agents.antigravityCLILaunchFailed":
+    "Could not launch Antigravity CLI. Check your workspace folder and installation.",
+  "agents.antigravityCLIOpened": "Terminal opened. See Usage after a model request completes.",
   "agents.antigravityDescription":
     "Use Google subscription accounts from the local gateway in the Antigravity desktop app.",
   "agents.antigravityHint":

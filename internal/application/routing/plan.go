@@ -29,17 +29,21 @@ func (s *Service) ResolvePlan(ctx context.Context, model string) (Plan, error) {
 	if err != nil {
 		return Plan{}, err
 	}
+	return resolvePlan(model, rules, data), nil
+}
+
+func resolvePlan(model string, rules []core.Rule, data snapshot) Plan {
 	rule, matched := matchRoute(model, rules, data)
 	decision := evaluate(model, rule, matched, data)
 	plan := Plan{Decision: decision, Candidates: []Preview{}}
 	if !decision.Routable {
-		return plan, nil
+		return plan
 	}
 	manual, explicit := core.Match(model, rules)
 	plan.Fixed = explicit && manual.AccountID != ""
 	plan.Candidates = append(plan.Candidates, decision)
 	if plan.Fixed {
-		return plan, nil
+		return plan
 	}
 	logical := model
 	if matched {
@@ -77,7 +81,7 @@ func (s *Service) ResolvePlan(ctx context.Context, model string) (Plan, error) {
 		candidate.AccountID, candidate.AccountName, candidate.AccountUpdatedAt = a.ID, a.Name, a.UpdatedAt
 		plan.Candidates = append(plan.Candidates, candidate)
 	}
-	return plan, nil
+	return plan
 }
 
 // SameAccountPool 只比较计费与地区身份，不把配置版本或同名提供商当作同一账号池。

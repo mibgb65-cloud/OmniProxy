@@ -37,6 +37,8 @@ export type AgentPlan = Awaited<ReturnType<typeof previewAgentPlan>>
 export const applyAgentConfig = (input: Input) => AppService.AgentApply(input)
 export const restoreAgentConfig = (client: string) => AppService.AgentRestore(client)
 export const copyAgentKey = (client: string) => AppService.AgentCopyKey(client)
+export const launchAntigravityCLI = (english: boolean) =>
+  AppService.AgentLaunchAntigravityCLI(english)
 export const setAgentEnabled = (client: string, enabled: boolean) =>
   AppService.AgentSetEnabled(client, enabled)
 

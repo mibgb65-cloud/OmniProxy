@@ -11,6 +11,7 @@ import {
   type AgentClient,
   type AgentPlan,
 } from "../../services/agents"
+import { AntigravityCLILaunch } from "./antigravity-cli-launch"
 
 // Antigravity 桌面端通过官方 Enterprise Gateway 读取本地网关；不需要改代理或证书。
 // 版式与 AgentClientGroupTile 一致：它没有安装目标和详情页，所以不链接到详情，操作按钮直接放在卡片底部。
@@ -250,6 +251,7 @@ export function AntigravityGroupTile({ item, pending }: { item?: AgentClient; pe
           </p>
         ) : null}
       </footer>
+      <AntigravityCLILaunch />
     </section>
   )
 }

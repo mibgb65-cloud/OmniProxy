@@ -12,6 +12,10 @@ Agent 协议目录。详情见 [Google 订阅](GOOGLE_SUBSCRIPTION.md)。
 
 ## 使用
 
+Antigravity CLI（`agy`）不需要一键写入配置。开启本地网关后，从 Antigravity 卡片
+选择项目目录并启动，当前会话会使用 Google 订阅多账号池，用量单独累计。详见
+[Antigravity CLI](GOOGLE_SUBSCRIPTION.md#antigravity-cli)。
+
 Kimi Code、Pi、Factory Droid 和 Goose 已加入产品分组，复用独立 Key、模型选择、默认模型、加密备份与恢复；Goose 的 CLI／Desktop 共用配置、分别检测安装。Pi、Goose 的关联文件一起校验和备份，Kimi 区分当前版与旧 Python 版目录及协议。配置位置、官方依据与版本边界见 [Kimi／Pi／Droid／Goose](KIMI_PI_DROID_GOOSE.md)。
 
 Kilo Code、Qwen Code、MiMo Code 各用一张 CLI／Desktop 卡片，提供本机引擎配置、模型

@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 	"testing"
+
+	"omniproxy/internal/core/agentendpoint"
 )
 
 func TestOnlySupportedClientKeysAuthorize(t *testing.T) {
@@ -24,7 +26,7 @@ func TestOnlySupportedClientKeysAuthorize(t *testing.T) {
 		t.Fatal("legacy diagnostic key still authorizes")
 	}
 	clear(legacyKey)
-	for _, client := range Clients() {
+	for _, client := range append(Clients(), agentendpoint.AntigravityCLI) {
 		key, err := s.Key(ctx, client)
 		if err != nil {
 			t.Fatal(err)
@@ -59,6 +61,12 @@ func TestPrefixAccessOnlyAdmitsEnabledCodexEntry(t *testing.T) {
 	// 其他入口必须带接入 Key，不能沿用 Codex 的放行。
 	if _, ok := s.PrefixAccess(ctx, "/claude"); ok {
 		t.Fatal("claude entry admitted without an access key")
+	}
+	if _, err := s.Key(ctx, agentendpoint.AntigravityCLI); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := s.PrefixAccess(ctx, "/agy"); ok {
+		t.Fatal("agy entry admitted without an access key")
 	}
 	if err := s.SetEnabled(ctx, "codex", false); err != nil {
 		t.Fatal(err)

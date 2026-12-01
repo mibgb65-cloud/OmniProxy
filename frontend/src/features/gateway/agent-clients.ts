@@ -79,6 +79,7 @@ export function agentTitleKey(client?: string): AgentTitleKey | null {
 // Codex 的 CLI、桌面应用与 IDE 扩展共用同一入口前缀，网关只能按客户端自己声明的
 // 来源标识区分它们；请求记录里用这几项替代笼统的「Codex CLI / Desktop」。
 export const requestAgentTitleKeys = {
+  "antigravity-cli": "agents.antigravityCLITitle",
   "codex-cli": "agents.codex-cli",
   "codex-desktop": "agents.codex-desktop",
   "codex-vscode": "agents.codex-vscode",

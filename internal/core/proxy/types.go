@@ -25,6 +25,8 @@ const (
 // Request 保留协议正文；只解析代理需要的模型和流式标志。
 type Request struct {
 	CodexMetadata CodexMetadata
+	// Client 由网关鉴权填入，用于限制专用入口的路由范围。
+	Client string
 	// Compaction 仅由固定 HTTP 端点设置，不接受正文声明或跨协议伪造。
 	Compaction   bool
 	Candidates   []AccountCandidate

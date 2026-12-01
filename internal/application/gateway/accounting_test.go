@@ -98,6 +98,13 @@ func TestActualUpstreamUsageAcrossConversionAndStreaming(t *testing.T) {
 		if _, err = db.Exec(string(effortSQL)); err != nil {
 			t.Fatal(err)
 		}
+		usageSQL, err := os.ReadFile("../../../migrations/056_client_usage_totals.sql")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = db.Exec(string(usageSQL)); err != nil {
+			t.Fatal(err)
+		}
 		server := proxy.New(proxy.Options{Port: 0, Upstream: service, Models: []string{"deepseek-flash"}, Observer: observer})
 		if _, err = server.Start(); err != nil {
 			t.Fatal(err)

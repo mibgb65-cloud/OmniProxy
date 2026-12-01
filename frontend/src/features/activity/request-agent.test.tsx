@@ -77,6 +77,16 @@ it("按接入 Key 归属显示发起请求的 Agent", async () => {
   expect(within(rows[1]!).getByText("DeepSeek Harness Web")).toBeInTheDocument()
 })
 
+it("区分 Antigravity CLI 与桌面端", () => {
+  mount([
+    { ...item, client: "antigravity-cli" },
+    { ...item, id: "b".repeat(32), client: "antigravity" },
+  ])
+  const rows = screen.getAllByRole("row").slice(1)
+  expect(within(rows[0]!).getByText("Antigravity CLI")).toBeInTheDocument()
+  expect(within(rows[1]!).getByText("Antigravity 桌面端")).toBeInTheDocument()
+})
+
 it("Codex 的 CLI、桌面应用与 IDE 扩展分别显示各自的运行形态", async () => {
   mount([
     { ...item, client: "codex-cli" },

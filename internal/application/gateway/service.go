@@ -144,6 +144,9 @@ func (s *Service) Info() Info {
 	return Info{Runtime: s.server.Status(), Models: models, Protocol: "Chat Completions / Responses / Messages", RequestTimeoutSeconds: int(s.timeout / time.Second)}
 }
 
+// RuntimeStatus 不读取模型目录，供仅需要监听地址的启动入口使用。
+func (s *Service) RuntimeStatus() proxy.Status { return s.server.Status() }
+
 // Start 启动本机服务，配置不齐全时仍可启动并返回明确的请求错误。
 func (s *Service) Start() (Info, error) { _, err := s.server.Start(); return s.Info(), err }
 

@@ -60,6 +60,13 @@ export interface CacheUsage {
     "knownRequests": number;
 }
 
+export interface ClientUsage {
+    "total": Summary;
+    "inputKnown": number;
+    "outputKnown": number;
+    "cache": CacheUsage;
+}
+
 /**
  * DashboardInfo 不包含凭据或请求正文，缺失历史不会推算为完整数据。
  */
@@ -348,6 +355,7 @@ export interface Summary {
 }
 
 export interface UsageInfo {
+    "antigravityCLI"?: ClientUsage | null;
     "providerModels"?: ProviderModel[] | null;
     "previous": Summary;
     "cache": CacheUsage;

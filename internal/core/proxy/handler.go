@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"omniproxy/internal/core/agentendpoint"
 )
 
 // ServeHTTP 只开放固定模型／推理／压缩端点，不提供通用 URL 转发能力。
@@ -46,6 +48,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	client, key, byPrefix, authErr := s.authorizeEntry(r.Context(), r, resolved)
 	if authErr != nil {
 		writeFailure(w, authErr)
+		return
+	}
+	if clientAllowed(resolved.clients, agentendpoint.AntigravityCLI) && client != agentendpoint.AntigravityCLI {
+		writeFailure(w, Failure("unauthorized", 401))
+		return
+	}
+	if client == agentendpoint.AntigravityCLI && path != "/v1/models" && path != "/v1/chat/completions" {
+		writeFailure(w, Failure("not_found", 404))
 		return
 	}
 	var metadata CodexMetadata
@@ -126,7 +136,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	bodyLimit := requestBodyLimit(path)
-	if client == "antigravity" {
+	if isAntigravityClient(client) {
 		bodyLimit = MaxResponsesRequestBytes
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, int64(bodyLimit))
@@ -155,6 +165,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	request.Trace = trace
+	request.Client = client
 	request.ClientUserAgent = r.UserAgent()
 	request.CodexMetadata = metadata
 	request.FromCodexEntry = fromCodexEntry
