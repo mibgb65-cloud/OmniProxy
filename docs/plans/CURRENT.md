@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+本地构建：[TASK-20261201-002](../tasks/completed/2026-12/TASK-20261201-002-build-local-v2.5.2-beta.3.md) 已交付 `v2.5.2-beta.3` Windows amd64 生产安装包，包含 Antigravity CLI 多账号池和独立用量统计。完整质量门、NSIS、Windows 版本资源、SHA256 和模拟迁移 `055 → 056` 均通过。安装包未签名、未安装、未公开；待用户本地覆盖更新。版本准备提交 `22d795ab`。
+
 已完成：[TASK-20261201-001](../tasks/completed/2026-12/TASK-20261201-001-antigravity-cli-pool-usage.md) Windows Antigravity CLI 可从网关页使用 Google 订阅多账号池；迁移 `056` 按独立客户端身份长期保存请求数与 Token。完整质量门及 `agy 1.5.21` 假上游会话通过，未使用真实订阅账号。实现提交 `7d14d2b3`。
 
 本地构建：[TASK-20261126-008](../tasks/completed/2026-11/TASK-20261126-008-build-local-v2.5.2-beta.2.md) 已交付 `v2.5.2-beta.2` Windows amd64 生产安装包，新增 Google 额度刷新修复。完整质量门、NSIS、版本资源及 SHA256 校验通过。从 Beta.1 更新无新增数据库迁移；安装包未签名、未安装、未公开，`v2.5.2` 正式版草稿待本地更新验收。版本准备提交 `0d8832ce`。
