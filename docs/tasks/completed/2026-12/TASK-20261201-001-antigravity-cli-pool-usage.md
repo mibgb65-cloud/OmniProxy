@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Completed
 
 ## Created
 
@@ -54,3 +54,11 @@ In Progress
   格式、Lint（2 条既有 ESLint 警告）、类型检查、Go 全量、Vitest 166 文件／1012 项和
   Windows amd64 开发版编译。首轮发现旧网关测试夹具少了迁移 056，补齐后全量通过。
 - 未打开桌面窗口或使用真实 Google 账号；真实账号的交互会话仍需用户验收。
+
+## Git
+
+- `7d14d2b3` — `feat(gateway): 接入 Antigravity CLI 多账号池与用量统计`
+
+## Result
+
+代码与开发版质量门交付完成；未启动应用、未安装、未推送或发布。
