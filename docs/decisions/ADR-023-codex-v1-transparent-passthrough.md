@@ -29,8 +29,10 @@ v1（旧项目 `E:\go\new\OmniProxy`）的做法相反：入口是透明反向�
 - 请求头整体透传，仅替换鉴权头：删除客户端自带的 `Authorization`、`X-Api-Key`、
   `Api-Key`、`ChatGPT-Account-Id`，写入网关借出的 `Authorization: Bearer …` 与
   `ChatGPT-Account-ID`。网关自有标记（`X-OmniProxy-*`）与跳转级头部不转发。
-- 请求正文不再改写：按 32 MiB 有界读取后原样转发，保留客户端压缩编码，不解析
-  字段。
+- 请求正文只在顶层 `model` 上改写：按 32 MiB 有界读取后，把路由得到的上游型号写回
+  `model` 字段（ADR-031 的客户端可见 ID 是路由身份，装饰 ID 与自定义别名都不是上游
+  型号），其余字段、压缩编码与字节保持原样；型号本来一致、正文被压缩或不是 JSON 时
+  不改写。（2026-12-02 修订：此前完全不改写，独立路由模式下被上游以 400 拒绝。）
 - WebSocket 升级时真正拨到上游，按帧双向中继；不再把 WS 帧翻译成 HTTP 请求。
 - 上游基址可配置（`codex_settings.upstream_base_url`，默认
   `https://chatgpt.com/backend-api/codex`），与 v1 的设置项对齐。

@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+已完成：[TASK-20261202-009](../tasks/active/TASK-20261202-009-codex-passthrough-model-rewrite.md) Codex 在模型独立路由模式下报「此模型不可用」的根因修复——`/codex/v1` 透明转发此前把装饰 ID `模型(服务商)` 逐字节发给上游，上游以 400 拒绝；现在首次尝试时只把正文顶层 `model` 换成路由后的型号，其余字段与响应仍原样。同时删除用户 Codex 配置里被忽略的根级 `trust_level`（备份后仅删 1 行）。`task verify` EXIT=0。
+
 本地构建：[TASK-20261202-008](../tasks/completed/2026-12/TASK-20261202-008-build-local-v2.5.2-beta.7.md) 已交付 `v2.5.2-beta.7` Windows amd64 生产安装包，内容为 WorkBuddy 模型在 DeepSeek Harness 中声明推理档位（无新增迁移，仍为 `057`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `989fbb508d958906466c009ff6b9e0b0248fd4b87426bf7a044f731273f1adb9`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `c7a5ad4a`。
 
 已完成：[TASK-20261202-007](../tasks/completed/2026-12/TASK-20261202-007-workbuddy-harness-effort.md) WorkBuddy 模型在 Harness 中按账号目录的已确认档位出现 Effort 菜单（含 `xhigh`），实现 `0d6d6f83`。

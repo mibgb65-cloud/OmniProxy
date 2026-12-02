@@ -3,10 +3,13 @@ package proxy
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"strconv"
 	"time"
+
+	"omniproxy/internal/core/routing"
 )
 
 // maxPassthroughAttempts 是单次透明转发的账号尝试上限，与 v1 同类设置对齐。
@@ -41,14 +44,15 @@ func (s *Server) servePassthrough(w http.ResponseWriter, r *http.Request, path s
 		return true
 	}
 	protocol := passthroughProtocol(path)
-	// 透明转发的正文必须原样转发，档位只能旁路解析；压缩或非 JSON 正文按未指定处理。
+	// 正文只改写顶层 model（见 forwardPassthrough），档位仍只旁路解析；
+	// 压缩或非 JSON 正文按未指定处理。
 	trace, err := s.beginTrace(r.Context(), protocol, "http", recordedClient(access.client, r.Header), ReasoningEffort(protocol, body))
 	if err != nil {
 		writeFailure(w, err)
 		return true
 	}
 	w.Header().Set("X-Request-ID", trace.ID())
-	// 透明转发按字节中继，正文只作为旁路副本保存，不改变转发内容。
+	// 保存客户端正文副本；发往上游时只有顶层 model 会被换成路由后的型号。
 	s.recordRequestContent(r.Context(), trace, body)
 	status, code := s.forwardPassthrough(w, r, request, session, trace)
 	trace.completeLogged(status, code, s.opts.Logger)
@@ -100,6 +104,14 @@ func (s *Server) forwardPassthrough(w http.ResponseWriter, r *http.Request, requ
 		target, err := session.Next(ctx)
 		if err != nil {
 			return s.failPassthrough(w, ctx, lastStatus, lastErr, quotaRejection)
+		}
+		// 透明转发的其余字节保持原样，只把顶层 model 换成路由后的上游型号：
+		// 独立路由模式的客户端可见 ID（“模型(服务商)”）或自定义别名不能直接发给上游。
+		// 压缩正文无法安全改写，保持原样转发。
+		if attempt == 0 && request.Header.Get("Content-Encoding") == "" {
+			if updated, changed := rewritePassthroughModel(request.Body, target.Model); changed {
+				request.Body = updated
+			}
 		}
 		attemptRequest := Request{Model: target.Model, Stream: true, Effort: target.Effort}
 		// 尝试独立记账：被拒绝的账号不能把父记录的归属改写成自己。
@@ -199,6 +211,31 @@ func clearBytes(body []byte) {
 	for index := range body {
 		body[index] = 0
 	}
+}
+
+// rewritePassthroughModel 只改写透明转发正文的顶层 model。
+//
+// Codex 的模型目录来自网关：模型独立模式下发布的是 “模型(服务商)”，自定义别名也可能
+// 指向别的上游型号；这些 ID 不是上游认识的型号，按字节原样转发会被上游以 400 拒绝。
+// 这里只替换 model，其余字段（工具、include、service_tier 等）保持 JSON 语义不变；
+// 非 JSON、缺少 model 或型号本来一致时原样返回。
+func rewritePassthroughModel(body []byte, model string) ([]byte, bool) {
+	if model == "" {
+		return body, false
+	}
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(body, &fields) != nil || fields == nil {
+		return body, false
+	}
+	var current string
+	if json.Unmarshal(fields["model"], &current) != nil || current == model {
+		return body, false
+	}
+	rewritten, err := routing.RewriteModel(body, model)
+	if err != nil {
+		return body, false
+	}
+	return rewritten, true
 }
 
 // socketUpgradeRequested 只认 Upgrade: websocket，与客户端实际协商一致。
