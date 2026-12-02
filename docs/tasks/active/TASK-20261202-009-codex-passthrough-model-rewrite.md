@@ -101,7 +101,7 @@ Codex 只认 `[projects.'…']` 段内的同名键，因此启动时告警 “`t
 - 已完成根因核对与代码改动，单元测试与集成测试通过。
 - 2026-12-02 20:12 用户 `config.toml` 已备份（`config.toml.bak-20261202-2015`）并删除根级
   `trust_level`；`tomllib` 解析通过（20 个顶层键、31 个 `[projects.*]` 全部保留 `trusted`）。
-- 2026-12-02 20:20 文档更新完成，`task verify` EXIT=0（日志 `.gotmp/verify-20261202-009.log`）。
+- 2026-12-02 20:18 文档更新完成，`task verify` EXIT=0（日志 `.gotmp/verify-20261202-009.log`）。
 - 待：提交、Beta 构建、归档。
 
 ---
@@ -212,4 +212,4 @@ EXIT=0
 
 # Completed
 
-2026-12-02 20:25（Asia/Singapore）
+2026-12-02 20:21（Asia/Singapore）
