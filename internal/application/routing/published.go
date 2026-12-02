@@ -76,6 +76,30 @@ func decoratedModelName(model string, item provider.Configuration) string {
 	return model + "(" + label + ")"
 }
 
+// disabledFor 报告某个客户端可见模型是否被关闭。
+//
+// 全局快照直接按行判断。无装饰作用域（Antigravity 通道）发布的是逻辑模型，
+// 只有声明该模型的全部服务商都被关闭时才隐藏，避免关闭一个服务商的同名行
+// 让另一服务商还能用的模型一起消失。
+func (data snapshot) disabledFor(model string) bool {
+	if data.disabled[model] {
+		return true
+	}
+	if data.mode != ModeIndependent || data.decorate {
+		return false
+	}
+	providers := declaringProviders(data, model)
+	if len(providers) == 0 {
+		return false
+	}
+	for _, item := range providers {
+		if !data.disabled[decoratedModelName(model, item)] {
+			return false
+		}
+	}
+	return true
+}
+
 // declaringProviders 返回已启用、适配器已支持且当前目录声明该逻辑模型的服务商。
 func declaringProviders(data snapshot, model string) []provider.Configuration {
 	result := make([]provider.Configuration, 0, len(data.providers))
@@ -92,7 +116,7 @@ func declaringProviders(data snapshot, model string) []provider.Configuration {
 // 独立模式按（服务商，模型）拆行；已被关闭的行仍在此列表中，供界面重新开启。
 func publishedModelIDs(data snapshot) []string {
 	ids := logicalModelIDs(data)
-	if data.mode != ModeIndependent {
+	if data.mode != ModeIndependent || !data.decorate {
 		return ids
 	}
 	result := make([]string, 0, len(ids))
@@ -120,7 +144,7 @@ func publishedModelIDs(data snapshot) []string {
 // 标签，长度相同时取提供商 ID 较小者，与 publishedModelIDs 的碰撞处理保持一致。
 // 显示名相同的服务商在生成时会退回 `(提供商 ID)`，这里同样接受这种后缀。
 func resolveDecoratedModel(data snapshot, id string) (string, provider.Configuration, bool) {
-	if data.mode != ModeIndependent {
+	if data.mode != ModeIndependent || !data.decorate {
 		return "", provider.Configuration{}, false
 	}
 	var best provider.Configuration

@@ -190,6 +190,18 @@ func (s *Service) resolvePreview(ctx context.Context, request proxy.Request) (ro
 			return routes.Preview{}, nil, false, proxy.Failure("routing_configuration_unavailable", 503)
 		}
 		resolve = source.ResolveAntigravityCLI
+	} else if request.Client == agentendpoint.AntigravityDesktop {
+		// 桌面端看到的目录只有 Google 通道且不带服务商装饰，解析范围必须与之一致；
+		// 否则独立模式下的原始模型 ID 会被判成需要服务商名的裸模型。
+		if source, ok := s.router.(interface {
+			ResolveAntigravity(context.Context, string) (routes.Plan, error)
+		}); ok {
+			resolve = source.ResolveAntigravity
+		} else if source, ok := s.router.(interface {
+			ResolvePlan(context.Context, string) (routes.Plan, error)
+		}); ok {
+			resolve = source.ResolvePlan
+		}
 	} else if source, ok := s.router.(interface {
 		ResolvePlan(context.Context, string) (routes.Plan, error)
 	}); ok {

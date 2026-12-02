@@ -93,6 +93,17 @@ func (s *Server) writeModelCatalog(w http.ResponseWriter, r *http.Request, codex
 			return
 		}
 		entries, err = source.AntigravityCLICatalog(ctx)
+	} else if client == agentendpoint.AntigravityDesktop {
+		// 桌面端只连接 Google 通道，目录必须是原始模型 ID：独立路由模式的
+		// “模型(服务商)” 装饰会让客户端认不出模型与推理档位。
+		if source, ok := s.opts.Upstream.(interface {
+			AntigravityCatalog(context.Context) ([]catalog.Entry, error)
+		}); ok {
+			entries, err = source.AntigravityCatalog(ctx)
+		} else {
+			// 未实现作用域目录的上游沿用全局目录；AntigravityJSON 仍只发布 Google 模型。
+			entries, err = s.catalogEntries(ctx)
+		}
 	} else {
 		entries, err = s.catalogEntries(ctx)
 	}
@@ -103,7 +114,7 @@ func (s *Server) writeModelCatalog(w http.ResponseWriter, r *http.Request, codex
 	var body []byte
 	if codex {
 		body, err = catalog.CodexJSON(entries)
-	} else if client == agentendpoint.AntigravityCLI || r.URL.Query().Get("format") == "antigravity" {
+	} else if client == agentendpoint.AntigravityCLI || client == agentendpoint.AntigravityDesktop || r.URL.Query().Get("format") == "antigravity" {
 		body, err = catalog.AntigravityJSON(entries)
 	} else {
 		body, err = s.modelListJSON(entries, r.URL.Query())

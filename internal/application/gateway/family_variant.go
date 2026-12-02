@@ -26,7 +26,8 @@ func (s *Service) applyFamilyVariant(ctx context.Context, request proxy.Request)
 	if err != nil {
 		return request, false, nil
 	}
-	matches := familyVariants(entries, request.Model)
+	logical := logicalModelOf(entries, request.Model)
+	matches := familyVariants(entries, logical)
 	if len(matches) == 0 {
 		return request, false, nil
 	}
@@ -65,10 +66,11 @@ func (s *Service) applyRequestedFamilyVariant(ctx context.Context, request proxy
 		// 目录不可用时不改写请求；后面的路由解析仍会给出明确失败码。
 		return request, nil
 	}
-	if siblingEffortLevels(entries, request.Model) < 2 {
+	logical := logicalModelOf(entries, request.Model)
+	if siblingEffortLevels(entries, logical) < 2 {
 		return request, nil
 	}
-	variant := exactFamilyVariant(entries, request.Model, effort)
+	variant := exactFamilyVariant(entries, logical, effort)
 	if variant == "" {
 		return request, nil
 	}
@@ -85,21 +87,22 @@ func (s *Service) applyRequestedFamilyVariant(ctx context.Context, request proxy
 func exactFamilyVariant(entries []catalog.Entry, family, effort string) string {
 	suffix := "-" + effort
 	for _, entry := range familyVariants(entries, family) {
-		if strings.HasSuffix(entry.ID, suffix) {
+		if strings.HasSuffix(logicalID(entry), suffix) {
 			return entry.ID
 		}
 	}
 	return ""
 }
 
-// familyVariants 收集 ID 以「家族名-」开头的目录条目；只认同一个提供商，
+// familyVariants 收集逻辑 ID 以「家族名-」开头的目录条目；只认同一个提供商，
 // 避免把别家的同名前缀当成变体。
 func familyVariants(entries []catalog.Entry, family string) []catalog.Entry {
 	prefix := family + "-"
 	result := make([]catalog.Entry, 0, 4)
 	kind := ""
 	for _, entry := range entries {
-		if !strings.HasPrefix(entry.ID, prefix) || entry.ID == family {
+		logical := logicalID(entry)
+		if !strings.HasPrefix(logical, prefix) || logical == family {
 			continue
 		}
 		if kind == "" {
@@ -118,7 +121,7 @@ func pickFamilyVariant(matches []catalog.Entry, effort string) string {
 	if effort != "" {
 		suffix := "-" + effort
 		for _, entry := range matches {
-			if strings.HasSuffix(entry.ID, suffix) {
+			if strings.HasSuffix(logicalID(entry), suffix) {
 				return entry.ID
 			}
 		}
@@ -126,7 +129,7 @@ func pickFamilyVariant(matches []catalog.Entry, effort string) string {
 	for _, level := range familyEffortOrder {
 		suffix := "-" + level
 		for _, entry := range matches {
-			if strings.HasSuffix(entry.ID, suffix) {
+			if strings.HasSuffix(logicalID(entry), suffix) {
 				return entry.ID
 			}
 		}

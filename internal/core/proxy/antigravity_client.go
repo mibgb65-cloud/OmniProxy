@@ -7,7 +7,7 @@ import (
 )
 
 func isAntigravityClient(client string) bool {
-	return client == "antigravity" || client == agentendpoint.AntigravityCLI
+	return client == agentendpoint.AntigravityDesktop || client == agentendpoint.AntigravityCLI
 }
 
 // antigravityDroppedChatFields 是 Antigravity 桌面端会带、但 Google 订阅的

@@ -160,23 +160,31 @@ func (c *Client) Models(ctx context.Context, cred Credentials) ([]Model, error) 
 	return models, nil
 }
 
+// supportedModel 报告网关适配器能否转发这个上游型号。
+//
+// 适配器按模型前缀选择族（gemini／claude／gpt-oss），三族的请求形态完全相同，因此
+// 不再维护逐型号白名单：官方选择器里出现的同族型号都可以接入，某款具体型号的实际
+// 权益仍由上游决定。Gemini 的图片、向量、语音等非对话型号继续排除。
 func supportedModel(id string) bool {
-	switch id {
-	case "claude-opus-4-6-thinking", "claude-sonnet-4-6", "claude-sonnet-4-6-thinking", "gpt-oss-120b-medium":
-		return true
-	}
-	if !strings.HasPrefix(id, "gemini-") || len(id) > 128 {
+	if len(id) == 0 || len(id) > 128 {
 		return false
 	}
-	for _, part := range []string{"image", "embedding", "tts", "audio", "robotics", "computer-use"} {
-		if strings.Contains(id, part) {
+	lower := strings.ToLower(id)
+	for _, char := range id {
+		if !(char >= 'a' && char <= 'z' || char >= 'A' && char <= 'Z' || char >= '0' && char <= '9' || char == '-' || char == '.' || char == '_') {
 			return false
 		}
 	}
-	for _, r := range id {
-		if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '-' || r == '.' || r == '_') {
-			return false
+	switch {
+	case strings.HasPrefix(lower, "gemini-"):
+		for _, part := range []string{"image", "embedding", "tts", "audio", "robotics", "computer-use"} {
+			if strings.Contains(lower, part) {
+				return false
+			}
 		}
+		return true
+	case strings.HasPrefix(lower, "claude-"), strings.HasPrefix(lower, "gpt-oss-"):
+		return true
 	}
-	return true
+	return false
 }

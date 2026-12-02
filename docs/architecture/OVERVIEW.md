@@ -8,6 +8,11 @@
 `evaluate` 在解析后固定服务商并处理 `model_disabled`／`model_provider_required`。
 `/v1/models`、受管客户端目录与网关共用同一集合，因此开关同时影响发布与调用。
 模型名边界：`core/routing.ValidModel` 放宽到允许空格、半角括号与非 ASCII 字母数字（仍 128 字节）。
+
+Antigravity 通道（桌面端与 CLI）是这条规则的作用域例外：它的目录与解析只覆盖 Google 提供商，
+始终使用原始模型 ID（`AntigravityCatalog`／`ResolveAntigravity`），因此客户端仍能识别模型与
+推理档位；升级前保存的装饰 ID 会去掉末尾括号后继续解析。第三方型号（`claude-*`、`gpt-oss-*`）
+按模型族接入，官方选择器之外的型号仍标为待接入。
 见 ADR-031 与 `docs/product/ROUTING.md`。
 
 ## Antigravity CLI 多账号池（2026-12-01）

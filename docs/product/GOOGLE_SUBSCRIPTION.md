@@ -34,9 +34,11 @@ Google 账号支持普通 Gemini API Key 和独立 Antigravity 订阅登录。�
 
 - 支持文本、函数工具、工具结果、JSON 与增量 SSE；工具不透明思考签名通过
   `tool_calls[].extra_content.google.thought_signature` 往返保存。
-- 开放 Gemini 文本型号，以及官方选择器列出的 `claude-opus-4-6-thinking`、
-  `claude-sonnet-4-6`、`gpt-oss-120b-medium`；保留已出现的 Sonnet thinking ID 兼容。
-  显示名中的 Thinking 不代表模型 ID 含此后缀；未知第三方型号仍显示待接入。
+- 开放 Gemini 文本型号，以及官方选择器列出的 Claude 与 GPT-OSS 型号。第三方型号按**模型族**
+  判断适配能力（`claude-*`、`gpt-oss-*` 共用同一条 Chat→Gemini 转换链路），不再维护逐型号白名单：
+  官方 `agentModelSorts` 引用到的同族型号都可以接入，例如 `claude-opus-5-5-high`／`-low`／`-medium`、
+  `claude-sonnet-5-5-high`。显示名中的 Thinking 不代表模型 ID 含此后缀；官方选择器之外的型号
+  （例如 `llama-*`）仍显示待接入。
 - 订阅支持 Responses／Messages 的文本／函数工具转换，先读取完整上游结果再编码
   JSON／SSE；Chat 保留原生增量输出。用户消息与工具结果里的内联图片（`data:` base64，PNG／JPEG／
   WebP／GIF／HEIC／HEIF，单图 base64 上限 16 MiB）转换为上游 `inlineData`，与文本同一条
@@ -171,11 +173,15 @@ Google 账号支持普通 Gemini API Key 和独立 Antigravity 订阅登录。�
   故障切换与请求记录。桌面端自带的 `reasoning_effort`、`service_tier`、
   `metadata`、`store` 只在 `client=antigravity` 时剥离，不改变其他客户端。
 - 桌面端通过接入 Key 识别归属；Key 只存在本机设置文件与受保护存储中。
+- 桌面端与 CLI 的目录与路由都只使用**原始模型 ID**：这条通道只连接 Google 提供商，
+  「模型独立」路由模式不会把 `模型(服务商)` 装饰写进这里。桌面端按模型 ID 识别模型与推理档位，
+  装饰 ID 会让它把同名档位当成互不相关的模型；升级前已保存的装饰 ID 仍会去掉括号后解析。
 - 桌面端把 `-low`／`-medium`／`-high`／`-xhigh` 变体当作独立模型发送，同时还会带一个
   档位字段；型号里的档位即用户的选择，网关以型号为准（并移除矛盾的档位字段），因此
   `gemini-4-hydrogen-high` 的记录与上游 `thinkingLevel` 都是 `high`，不会被字段降级。
   Google 只发布变体、没有基础型号（`gemini-4-hydrogen`），因此目录折叠不会发生；这种
   目录用“同一前缀下至少两个已知档位”确认后缀是档位，只有一个后缀时保留客户端档位。
+  独立模式下目录条目带服务商装饰时，档位判断按去掉装饰的逻辑模型进行。
 - 先在桌面端启动一次，确保设置文件存在，再回来连接；连接后必须完全退出并重启。
 - 若组织下发了 `admin_settings.json` 的网关，或设置了 `AGY_LLM_GATEWAY_URL`
   等 `AGY_LLM_GATEWAY_*` 变量，它们优先于用户设置文件，本机卡片写入不会生效；
@@ -308,7 +314,8 @@ Google 订阅账号实际提供的模型。
 
 展示使用 `fetchAvailableModels` 的 `agentModelSorts[].groups[].modelIds`，仅保留其引用的
 公开条目；原始 `models` 字典也含内部补全模型和历史别名，不能全部当作当前可选型号。
-网关适配标记依据 Gemini 文本能力和已适配第三方精确白名单，不由套餐名、额度池名称或剩余比例推断。
+网关适配标记依据 Gemini 文本能力和第三方模型族（`claude-*`、`gpt-oss-*`），不由套餐名、
+额度池名称或剩余比例推断。
 当前界面的“网关支持”（旧版称“已接入”）表示协议适配，实际调用权限仍由 Google 校验。
 
 2026-10-17：真实只读服务返回 6 个可选型号，包含 Gemini 3.8 Flash High／Low／Medium、

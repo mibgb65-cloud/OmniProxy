@@ -32,17 +32,20 @@ func (s *Service) applyEffortVariant(ctx context.Context, request proxy.Request)
 		// 目录不可用时不改写请求；后面的路由解析仍会给出明确失败码。
 		return request, nil
 	}
-	if variantShaped {
+	logical := logicalModelOf(entries, request.Model)
+	if _, shaped := catalog.EffortVariantSuffix(logical); shaped {
 		variantLevel, confirmed := "", false
-		if _, level, ok := catalog.EffortVariantBase(entries, request.Model); ok {
+		if _, level, ok := catalog.EffortVariantBase(entries, logical); ok {
 			variantLevel, confirmed = level, true
-		} else if base, level, ok := catalog.EffortVariantBaseName(request.Model); ok &&
+		} else if base, level, ok := catalog.EffortVariantBaseName(logical); ok &&
 			// 目录折叠需要基础型号存在；上游只发布变体时（Gemini 4 的 …-high／…-xhigh）
 			// 改用同族兄弟档位确认：同一前缀下至少两个已知档位，才认定后缀是档位。
 			siblingEffortLevels(entries, base) >= 2 {
 			variantLevel, confirmed = level, true
 		}
 		if confirmed {
+			// 型号本身已经表达档位：客户端随请求带来的默认档位不能覆盖它，
+			// 否则请求明细会显示 low 而上游实际使用 …-high。
 			request.Effort = variantLevel
 			// 型号已经表达档位：正文里那个档位字段必须移除，否则适配器的白名单会
 			// 收到一个与型号矛盾的取值。
@@ -60,7 +63,7 @@ func (s *Service) applyEffortVariant(ctx context.Context, request proxy.Request)
 		return request, nil
 	}
 	for _, entry := range entries {
-		if entry.ID != request.Model && entry.TargetModel != request.Model {
+		if logicalID(entry) != logical && entry.TargetModel != request.Model {
 			continue
 		}
 		variant, ok := catalog.EffortModel(entry, level)
@@ -86,10 +89,11 @@ func siblingEffortLevels(entries []catalog.Entry, base string) int {
 	levels := map[string]bool{}
 	kind := ""
 	for _, entry := range entries {
-		if !strings.HasPrefix(entry.ID, prefix) {
+		logical := logicalID(entry)
+		if !strings.HasPrefix(logical, prefix) {
 			continue
 		}
-		level, ok := catalog.EffortVariantSuffix(entry.ID)
+		level, ok := catalog.EffortVariantSuffix(logical)
 		if !ok {
 			continue
 		}

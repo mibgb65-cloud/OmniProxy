@@ -74,6 +74,10 @@ func catalogEntries(data snapshot, rules []core.Rule, legacyChannels bool) ([]ca
 			continue
 		}
 		entry := catalog.Entry{ID: id, Name: id, TargetModel: decision.Model, ProviderID: decision.ProviderID, Alias: matched}
+		// 独立模式发布装饰 ID；路由与档位解析仍以逻辑模型为身份，两者都保留。
+		if base, _, ok := resolveDecoratedModel(data, id); ok {
+			entry.LogicalID = base
+		}
 		entry.Protocols = []string{"chat_completions", "responses", "messages"}
 		for _, provider := range data.providers {
 			if provider.ID == decision.ProviderID {

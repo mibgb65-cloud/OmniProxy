@@ -21,6 +21,14 @@ export interface Entry {
     "alias": boolean;
     "protocols"?: string[] | null;
     "metadata": Metadata;
+
+    /**
+     * LogicalID 是去掉服务商装饰后的逻辑模型 ID。
+     * 
+     * 独立路由模式发布 “模型(服务商)” 形式的客户端可见 ID；路由与档位解析仍以逻辑
+     * 模型为身份，因此目录条目必须同时保留两者。为空表示 ID 本身就是逻辑模型。
+     */
+    "logicalId"?: string;
 }
 
 /**

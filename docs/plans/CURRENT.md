@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+进行中：[TASK-20261202-005](../tasks/active/TASK-20261202-005-antigravity-effort-and-claude-models.md) 修复独立路由模式下 Antigravity 客户端的推理档位识别，并把官方选择器中的 Claude／GPT-OSS 型号按模型族接入（只经 Antigravity 通道）。
+
 本地构建：[TASK-20261202-004](../tasks/completed/2026-12/TASK-20261202-004-build-local-v2.5.2-beta.5.md) 已交付 `v2.5.2-beta.5` Windows amd64 生产安装包，包含路由模式（聚合／独立）与逐模型全局开关（迁移 `057`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `4ac7ed2768283b3d9fa6ff05f99596ea1317b494c541c1ac90b7e705fcc533be`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `acc00e06`。
 
 已完成：[TASK-20261202-003](../tasks/completed/2026-12/TASK-20261202-003-routing-modes-and-model-exposure.md) 路由页新增全局「模型聚合／模型独立」两种模式（独立模式的客户端可见 ID 为 `模型(服务商名)`），并可为每个模型关闭客户端接入（不发布 + 网关返回 `model_disabled`）；迁移 057（纯追加，默认仍聚合、全部开启），见 ADR-031。`task verify` EXIT=0（Vitest 166 文件 / 1016 项、全部 Go 包、Windows production 构建）。实现提交 `9e9d2ec3`。

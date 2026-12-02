@@ -49,6 +49,50 @@ func TestAntigravityCatalogFormatPublishesAllGoogleModels(t *testing.T) {
 	}
 }
 
+// scopedCatalogUpstream 模拟独立路由模式：全局目录是装饰 ID，Antigravity 作用域目录
+// 是原始 ID；桌面端必须拿到后者。
+type scopedCatalogUpstream struct{}
+
+func (scopedCatalogUpstream) Forward(context.Context, Request, func(Response) error) error {
+	return nil
+}
+func (scopedCatalogUpstream) Catalog(context.Context) ([]catalog.Entry, error) {
+	return []catalog.Entry{
+		{ID: "gemini-4-carbon-high(Google)", LogicalID: "gemini-4-carbon-high", Name: "gemini-4-carbon-high(Google)", ProviderKind: "google"},
+		{ID: "gemini-4-carbon-high(WorkBuddy CN)", LogicalID: "gemini-4-carbon-high", Name: "gemini-4-carbon-high(WorkBuddy CN)", ProviderKind: "google"},
+	}, nil
+}
+func (scopedCatalogUpstream) AntigravityCatalog(context.Context) ([]catalog.Entry, error) {
+	return []catalog.Entry{
+		{ID: "gemini-4-carbon-high", Name: "Gemini 4 Carbon (High)", ProviderKind: "google"},
+		{ID: "claude-opus-5-5-high", Name: "Claude Opus 5.5 (High)", ProviderKind: "google"},
+	}, nil
+}
+
+func TestAntigravityDesktopCatalogUsesScopedOriginalIDs(t *testing.T) {
+	server := New(Options{
+		Upstream:  scopedCatalogUpstream{},
+		Authorize: func(_ context.Context, key string) (string, bool) { return "antigravity", key == "qa-key" },
+	})
+	request := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:0/v1/models?format=antigravity", nil)
+	request.RemoteAddr = "127.0.0.1:12345"
+	request.Header.Set("X-Goog-Api-Key", "qa-key")
+	response := httptest.NewRecorder()
+	server.ServeHTTP(response, request)
+	if response.Code != http.StatusOK {
+		t.Fatalf("status %d: %s", response.Code, response.Body.String())
+	}
+	body := response.Body.String()
+	for _, want := range []string{`"modelId":"gemini-4-carbon-high"`, `"modelId":"claude-opus-5-5-high"`} {
+		if !json.Valid(response.Body.Bytes()) || !strings.Contains(body, want) {
+			t.Fatalf("missing %s in %s", want, body)
+		}
+	}
+	if strings.Contains(body, "(Google)") {
+		t.Fatalf("decorated id leaked to the desktop client: %s", body)
+	}
+}
+
 func TestModelCatalogFormatsAuthenticationAndQueries(t *testing.T) {
 	server := New(Options{Models: []string{"a-model", "b-model"}, Authorize: func(_ context.Context, key string) (string, bool) { return "", key == "qa-key" }})
 	for _, test := range []struct {

@@ -177,6 +177,83 @@ func TestModelExposureHidesAndRejectsClientAccess(t *testing.T) {
 	}
 }
 
+// Antigravity 桌面端与 CLI 共用 Google 通道：独立模式下目录仍是原始模型 ID，
+// 请求也在这个作用域内解析；全局目录照常按服务商装饰。
+func TestAntigravityScopeStaysUndecoratedInIndependentMode(t *testing.T) {
+	s, db := fixture(t)
+	ctx := context.Background()
+	if _, err := db.Exec(`INSERT INTO accounts(id,provider_id,name,credential_ref,enabled,created_at,updated_at,auth_method,auth_state) VALUES
+		('acct_google','builtin_google','Google','unused',1,'2026-01-01T00:00:00Z','2026-01-01T00:00:00Z','subscription_login','authenticated');
+		INSERT INTO account_models(account_id,model,name,fetched_at,account_version,metadata_json) VALUES
+		('acct_google','gemini-test-high','Gemini Test (High)','now','unused:','{}'),
+		('acct_google','gemini-test-low','Gemini Test (Low)','now','unused:','{}'),
+		('acct_google','gemini-test-medium','Gemini Test (Medium)','now','unused:','{}');
+		INSERT INTO providers(id,kind,source,name,base_url,enabled,created_at,updated_at) VALUES('wb','workbuddy_ai','custom','WorkBuddy CN','',1,'2026-01-01T00:00:00Z','now');
+		INSERT INTO accounts(id,provider_id,name,credential_ref,enabled,created_at,updated_at,auth_method,auth_state) VALUES('acct_wb','wb','WorkBuddy','unused',1,'2026-01-02T00:00:00Z','now','workbuddy_login','authenticated');
+		INSERT INTO account_models(account_id,model,name,fetched_at,account_version,metadata_json) VALUES
+		('acct_wb','gemini-test-high','Gemini Test (High)','now','unused:','{}');`); err != nil {
+		t.Fatal(err)
+	}
+	setMode(t, s, ModeIndependent)
+
+	// 全局目录把两个服务商的同名模型分开，并带上服务商名。
+	items, err := s.DefaultRoutes(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"gemini-test-high(Google)", "gemini-test-high(WorkBuddy CN)"} {
+		if _, ok := findRoute(items, id); !ok {
+			t.Fatalf("global catalog missing decorated row %q", id)
+		}
+	}
+
+	// Antigravity 目录与解析只保留 Google 通道，且使用原始模型 ID。
+	entries, err := s.AntigravityCatalog(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for _, entry := range entries {
+		seen[entry.ID] = true
+		if entry.LogicalID != "" {
+			t.Fatalf("antigravity entry %q must not be decorated", entry.ID)
+		}
+	}
+	for _, id := range []string{"gemini-test-high", "gemini-test-low", "gemini-test-medium"} {
+		if !seen[id] {
+			t.Fatalf("antigravity catalog missing %q: %v", id, seen)
+		}
+	}
+	plan, err := s.ResolveAntigravity(ctx, "gemini-test-high")
+	if err != nil || !plan.Decision.Routable || plan.Decision.ProviderID != "builtin_google" || plan.Decision.Model != "gemini-test-high" {
+		t.Fatalf("antigravity resolve: %+v %v", plan.Decision, err)
+	}
+	if preview, err := s.Resolve(ctx, "gemini-test-high"); err != nil || preview.Routable || preview.ErrorCode != "model_provider_required" {
+		t.Fatalf("global scope accepted a bare model: %+v %v", preview, err)
+	}
+	// 升级前客户端可能保存了装饰 ID：Antigravity 通道仍按原始模型解析它。
+	if plan, err := s.ResolveAntigravity(ctx, "gemini-test-high(Google)"); err != nil || !plan.Decision.Routable || plan.Decision.Model != "gemini-test-high" {
+		t.Fatalf("legacy decorated model rejected in antigravity scope: %+v %v", plan.Decision, err)
+	}
+
+	// 关闭 Google 那一行时，Antigravity 通道不再发布也不再解析该原始 ID。
+	if err := s.SetModelEnabled(ctx, "gemini-test-high(Google)", false); err != nil {
+		t.Fatal(err)
+	}
+	entries, err = s.AntigravityCatalog(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if entry.ID == "gemini-test-high" {
+			t.Fatal("closed Google row still published to Antigravity")
+		}
+	}
+	if preview, err := s.ResolveAntigravity(ctx, "gemini-test-high"); err != nil || preview.Decision.Routable || preview.Decision.ErrorCode != "model_disabled" {
+		t.Fatalf("closed model still routable in antigravity scope: %+v %v", preview.Decision, err)
+	}
+}
+
 func TestIndependentExposureIsPerProviderRow(t *testing.T) {
 	s, _ := preferenceFixture(t)
 	ctx := context.Background()

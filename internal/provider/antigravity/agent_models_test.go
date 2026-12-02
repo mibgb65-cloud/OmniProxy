@@ -9,7 +9,7 @@ import (
 )
 
 func TestAgentDiscoveryRequiresPickerForThirdPartyModels(t *testing.T) {
-	body := `{"models":{"gemini-current":{},"gemini-legacy":{},"claude-opus-4-6-thinking":{},"claude-sonnet-4-6":{},"gpt-oss-120b-medium":{},"claude-future":{},"gemini-internal":{"isInternal":true}},"agentModelSorts":[{"groups":[{"modelIds":["gemini-current","claude-opus-4-6-thinking","claude-sonnet-4-6","gpt-oss-120b-medium","claude-future","gemini-internal"]}]}]}`
+	body := `{"models":{"gemini-current":{},"gemini-legacy":{},"claude-opus-5-5-high":{},"claude-sonnet-5-5-high":{},"gpt-oss-120b-medium":{},"llama-future":{},"gemini-internal":{"isInternal":true}},"agentModelSorts":[{"groups":[{"modelIds":["gemini-current","claude-opus-5-5-high","claude-sonnet-5-5-high","gpt-oss-120b-medium","llama-future","gemini-internal"]}]}]}`
 	client := New(transportFunc(func(*http.Request) (*http.Response, error) { return reply(200, body), nil }))
 	models, err := client.Models(context.Background(), testCredentials())
 	if err != nil || len(models) != 5 {
@@ -30,14 +30,29 @@ func TestAgentDiscoveryRequiresPickerForThirdPartyModels(t *testing.T) {
 		t.Fatal("picker changed or included internal entry", err)
 	}
 	for _, model := range picker {
-		if model.GatewaySupported != (model.ID != "claude-future") {
+		// Claude／GPT-OSS 族由同一适配器转发；未知族（llama）仍标为未接入。
+		if model.GatewaySupported != (model.ID != "llama-future") {
 			t.Fatal("adapter status inconsistent", model.ID)
 		}
 	}
-	body = `{"models":{"gemini-legacy":{},"claude-opus-4-6-thinking":{}}}`
+	body = `{"models":{"gemini-legacy":{},"claude-opus-5-5-high":{}}}`
 	models, err = client.Models(context.Background(), testCredentials())
 	if err != nil || len(models) != 1 || models[0].ID != "gemini-legacy" {
 		t.Fatal("third-party model published without official picker")
+	}
+}
+
+// 未在官方选择器列出、或带非模型字符的第三方型号不得因为族前缀被放行。
+func TestSupportedModelFamiliesAndCharset(t *testing.T) {
+	for _, id := range []string{"gemini-4-carbon-high", "claude-opus-5-5-high", "claude-sonnet-5-5-low", "gpt-oss-120b-medium"} {
+		if !supportedModel(id) {
+			t.Fatalf("family model rejected: %s", id)
+		}
+	}
+	for _, id := range []string{"", "gemini-4-image-preview", "gemini-embedding-001", "claude-opus-5-5 high", "claude-opus-5-5(Google)", "llama-4", "gpt-ossx"} {
+		if supportedModel(id) {
+			t.Fatalf("unsupported model accepted: %s", id)
+		}
 	}
 }
 

@@ -19,9 +19,23 @@ func (s *Service) AntigravityCLICatalog(ctx context.Context) ([]catalog.Entry, e
 	return source.AntigravityCLICatalog(ctx)
 }
 
+// AntigravityCatalog 是 Antigravity 桌面端看到的目录：只有 Google 通道且用原始模型 ID。
+// 未实现作用域目录的上游退回全局目录（仍由 AntigravityJSON 过滤 Google）。
+func (s *Service) AntigravityCatalog(ctx context.Context) ([]catalog.Entry, error) {
+	if source, ok := s.router.(interface {
+		AntigravityCatalog(context.Context) ([]catalog.Entry, error)
+	}); ok {
+		return source.AntigravityCatalog(ctx)
+	}
+	return s.Catalog(ctx)
+}
+
 func (s *Service) requestCatalog(ctx context.Context, request proxy.Request) ([]catalog.Entry, error) {
 	if request.Client == agentendpoint.AntigravityCLI {
 		return s.AntigravityCLICatalog(ctx)
+	}
+	if request.Client == agentendpoint.AntigravityDesktop {
+		return s.AntigravityCatalog(ctx)
 	}
 	return s.Catalog(ctx)
 }

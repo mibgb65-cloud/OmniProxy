@@ -12,6 +12,10 @@ import (
 
 const AntigravityCLI = "antigravity-cli"
 
+// AntigravityDesktop 是 Antigravity 桌面端自己的接入身份（经网关页一键接入）。
+// 它与 CLI 共用 Google 订阅账号池，但目录与推理要求原始模型 ID。
+const AntigravityDesktop = "antigravity"
+
 // bindings 是客户端 → 入口前缀的唯一真相；多个客户端可共用一个前缀。
 var bindings = []struct {
 	client string

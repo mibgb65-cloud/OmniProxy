@@ -12,6 +12,19 @@ import (
 
 // clientEntries 仅排除已经确认不适合当前客户端的模型，未知能力保持未知。
 func (s *Service) clientEntries(ctx context.Context, client string) ([]catalog.Entry, error) {
+	if client == "antigravity" {
+		// 桌面端只连接 Google 通道，且要求原始模型 ID；独立路由模式的装饰 ID
+		// 会让客户端认不出模型与推理档位。
+		if source, ok := s.catalog.(interface {
+			AntigravityCatalog(context.Context) ([]catalog.Entry, error)
+		}); ok {
+			entries, err := source.AntigravityCatalog(ctx)
+			if err != nil {
+				return nil, failure("models_unavailable")
+			}
+			return antigravityEntries(gatewayEntries(entries)), nil
+		}
+	}
 	entries, err := s.entries(ctx)
 	if err != nil {
 		return nil, err
