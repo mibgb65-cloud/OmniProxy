@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+进行中：[TASK-20261202-004](../tasks/active/TASK-20261202-004-build-local-v2.5.2-beta.5.md) 构建 `v2.5.2-beta.5` Windows amd64 本地生产安装包，内容为路由模式与模型开关（迁移 057）。
+
 已完成：[TASK-20261202-003](../tasks/completed/2026-12/TASK-20261202-003-routing-modes-and-model-exposure.md) 路由页新增全局「模型聚合／模型独立」两种模式（独立模式的客户端可见 ID 为 `模型(服务商名)`），并可为每个模型关闭客户端接入（不发布 + 网关返回 `model_disabled`）；迁移 057（纯追加，默认仍聚合、全部开启），见 ADR-031。`task verify` EXIT=0（Vitest 166 文件 / 1016 项、全部 Go 包、Windows production 构建）。实现提交 `9e9d2ec3`。
 
 本地构建：[TASK-20261202-002](../tasks/completed/2026-12/TASK-20261202-002-build-local-v2.5.2-beta.4.md) 已交付 `v2.5.2-beta.4` Windows amd64 生产安装包，包含 Antigravity CLI 归属修复。质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `ab5efca778e21e90513216f707152b08ca42794e4e2f88aa01d922bfa50773c7`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。
