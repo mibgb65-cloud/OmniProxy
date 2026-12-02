@@ -128,7 +128,11 @@ EXIT=0
 
 ## Commit
 
-见对应构建提交与归档提交。
+```text
+36f02782 refactor(activity): record antigravity cli usage with normal requests
+4b5b366a chore(release): prepare v2.5.2-beta.9 local production build
+b766a862 chore(release): build v2.5.2-beta.9 local production installer
+```
 
 ---
 

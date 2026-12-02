@@ -2,7 +2,7 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
-本地构建：[TASK-20261202-012](../tasks/active/TASK-20261202-012-build-local-v2.5.2-beta.9.md) 已交付 `v2.5.2-beta.9` Windows amd64 生产安装包，内容为 Antigravity CLI 用量并入常规记录（迁移 `058` 删除 `usage_client_totals`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `eda8d0715865c9ccb8092d03b3b30e02f4d667079cce3dcb70cf6aa2c7a8e10e`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `4b5b366a`。
+本地构建：[TASK-20261202-012](../tasks/completed/2026-12/TASK-20261202-012-build-local-v2.5.2-beta.9.md) 已交付 `v2.5.2-beta.9` Windows amd64 生产安装包，内容为 Antigravity CLI 用量并入常规记录（迁移 `058` 删除 `usage_client_totals`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `eda8d0715865c9ccb8092d03b3b30e02f4d667079cce3dcb70cf6aa2c7a8e10e`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `4b5b366a`。
 
 已完成：[TASK-20261202-011](../tasks/completed/2026-12/TASK-20261202-011-merge-cli-usage-into-records.md) 用量页不再有「Antigravity CLI」独立累计：CLI 请求按普通请求记账并计入既有聚合，迁移 `058` 删除迁移 `056` 引入的 `usage_client_totals`；请求明细仍按 User-Agent 标注「Antigravity CLI」。实现提交 `36f02782`。
 
