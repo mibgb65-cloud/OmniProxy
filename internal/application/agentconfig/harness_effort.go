@@ -2,12 +2,20 @@ package agentconfig
 
 import (
 	catalog "omniproxy/internal/core/modelcatalog"
+	"omniproxy/internal/provider/workbuddyai"
 )
 
 // harnessReasoningLevels 是 Harness Effort 菜单可用的档位顺序。
-// Harness 自带 off／low／medium／high，并接受在映射里追加自定义档位（如上游的 max）。
+// Harness 自带 off／low／medium／high，并接受在映射里追加自定义档位（如上游的 xhigh／max）。
 // 键是菜单档位，值是线路上的 reasoning_effort 拼写；网关按各模型已确认枚举复核。
-var harnessReasoningLevels = []string{"low", "medium", "high", "max"}
+var harnessReasoningLevels = []string{"low", "medium", "high", "xhigh", "max"}
+
+// harnessEffortProvider 报告该提供商的 Chat 请求已确认可以携带 reasoning_effort。
+// River 的 Messages／Chat 档位链路与 WorkBuddy 的目录档位枚举（社区插件实测口径）已确认；
+// 其它适配器仍不声明，避免凭空宣告能力。
+func harnessEffortProvider(kind string) bool {
+	return kind == "river" || kind == workbuddyai.Kind || kind == workbuddyai.ChinaKind
+}
 
 // harnessReasoningEfforts 输出 pi-ai 的 reasoningEfforts 映射。
 //
@@ -17,8 +25,7 @@ var harnessReasoningLevels = []string{"low", "medium", "high", "max"}
 //
 // 键是菜单档位，值是线路上发送的 reasoning_effort 拼写。
 func harnessReasoningEfforts(entry catalog.Entry) map[string]any {
-	// 只有 River 的 Messages／Chat 档位链路已确认可实现，不替其他适配器猜测契约。
-	if entry.ProviderKind != "river" {
+	if !harnessEffortProvider(entry.ProviderKind) {
 		return nil
 	}
 	efforts := map[string]any{}
@@ -29,7 +36,7 @@ func harnessReasoningEfforts(entry catalog.Entry) map[string]any {
 	}
 	// 上游用 none 表示关闭思考。这里必须显式发送 none 而不是留空：留空等于不发参数，
 	// 而 River 的 DeepSeek／GLM 在不带参数时默认仍在思考，用户选 off 会无效。
-	if catalog.ClaudeEffort(entry, "none") {
+	if entry.ProviderKind == "river" && catalog.ClaudeEffort(entry, "none") {
 		efforts["off"] = "none"
 	}
 	// 至少要有两个可选项，单个档位的声明没有意义。

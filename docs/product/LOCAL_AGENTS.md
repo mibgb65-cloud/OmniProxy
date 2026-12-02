@@ -225,9 +225,9 @@ Google 系上游用**独立型号**表达 thinking level（`…-low`、`…-high
 
 Harness 只在模型**声明了 reasoning levels** 时，才在模型选择器里显示 **Effort** 菜单；未声明时菜单中没有该项，由端点自身默认值决定是否思考。
 
-- 目录按上游已确认枚举输出 `reasoningEfforts` 映射，键是菜单档位，值是线路上发送的 `reasoning_effort` 拼写；未确认档位的模型继续写 `reasoningEfforts: false`。
-- `off` 显式映射为 `none` 而不是留空：留空等于不发参数，而 River 的 DeepSeek／GLM 在不带参数时默认仍在思考，留空会让「关闭」无效。
-- 可关闭思考的 River 模型同时写模型级 `compat.thinkingFormat: deepseek`，使档位切换同步发送 `thinking: {type: enabled/disabled}`。GLM 没有关闭档位，因此不写该开关，也不伪造 `off`。
+- 目录按上游已确认枚举输出 `reasoningEfforts` 映射，键是菜单档位，值是线路上发送的 `reasoning_effort` 拼写；未确认档位的模型继续写 `reasoningEfforts: false`。已确认可携带该字段的适配器为 River 与 WorkBuddy AI／WorkBuddy 国内版（后者按账号 `/v3/config` 的档位枚举，含 `xhigh`）。
+- `off` 显式映射为 `none` 而不是留空：留空等于不发参数，而 River 的 DeepSeek／GLM 在不带参数时默认仍在思考，留空会让「关闭」无效。`off` 只对 River 已确认可关闭的模型发布。
+- 可关闭思考的 River 模型同时写模型级 `compat.thinkingFormat: deepseek`，使档位切换同步发送 `thinking: {type: enabled/disabled}`。GLM 没有关闭档位，因此不写该开关，也不伪造 `off`；WorkBuddy 走 OpenAI 兼容 Chat，同样不写。
 - 网关仍按各模型真实枚举复核；声明只表示「允许客户端选择」，实际生效由上游决定。依据 [Harness 模型配置](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/providers.md#reasoning-effort)。
 
 ### 图片输入（本地 Agent）

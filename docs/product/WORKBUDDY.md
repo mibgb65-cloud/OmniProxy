@@ -63,7 +63,7 @@ DeepSeek、MiniMax 等；国内版还有 Claude）。两者是**独立站点与�
 | Responses / Messages | 国际版：由网关 `agentprotocol` 转换成 Chat 后再转发，并按调用方原协议回包（不是上游原生）。国内版：**Claude 模型**用 Messages 协议时原样转发到原生 `POST {base}/v1/messages`（不压缩、不改写系统提示词、不做 11128 重试）；其它模型与其它协议仍走 Chat |
 | 非流式客户端 | 网关以上游流式拉取、聚合成完整回包后再返回，不把半个工具调用交给客户端 |
 | 图片 | 仅当目录声明 `supportsImages`；国际版的 `glm-*` 按文本处理（图片由图片描述模型代读），国内版的 `glm-*` 保留图片输入 |
-| 推理档位 | 发布目录档位：上游给 `supportedEfforts` 就照抄；只给 `effort` 的模型补 `low/high/max` 加上它自己的档位（实测口径） |
+| 推理档位 | 发布目录档位：上游给 `supportedEfforts` 就照抄；只给 `effort` 的模型补 `low/high/max` 加上它自己的档位（实测口径）。DeepSeek Harness 的 Effort 菜单按这些档位声明，选择后由网关把 `reasoning_effort` 原样透传到 Chat 正文（与社区插件同口径） |
 | 请求形态 | 按官方桌面客户端形态发送（UA、`X-Product`、`X-IDE-*`、`X-Agent-*`、OpenAI SDK 指纹、gzip 请求体、会话 id 头）。UA 第二段国际版是 `workbuddy-ai`、国内版是 `WorkBuddy`；上游对不匹配的 UA 返回 `10085`。Messages 请求不 gzip |
 | 会话形态 | **Chat 的首条消息必须是 `system`**：缺了返回 `400 code 11128 "first message is not system prompt"`。适配器出站前把 `developer` 归一为 `system`、`max_completion_tokens` 改名 `max_tokens`、首条不是 system 时补默认 `"You are a helpful assistant."`。Messages 端点按调用方原文发送，实测 Claude Code 等系统提示词直接通过 |
 | 渠道校验（11128） | 上游只按 system／assistant 消息做整行指纹校验，可能拒绝某些 agent 的系统提示词。被拒时适配器**自动重试一次**：系统提示词下移为首条用户消息（`<instructions>…</instructions>` 包裹），开头换成默认 system；仍被拒才返回 `channel_rejected` |

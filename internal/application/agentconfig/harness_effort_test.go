@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	catalog "omniproxy/internal/core/modelcatalog"
+	"omniproxy/internal/provider/workbuddyai"
 )
 
 // Harness 只在模型声明 reasoning levels 时显示 Effort 菜单；
@@ -47,7 +48,7 @@ func TestHarnessReasoningEffortsFollowConfirmedMetadata(t *testing.T) {
 		t.Fatal("thinking format granted without a close option")
 	}
 
-	// 未确认档位、非 River、单档位：一律不声明，菜单里不出现 Effort。
+	// 未确认档位、非已确认适配器、单档位：一律不声明，菜单里不出现 Effort。
 	for _, entry := range []catalog.Entry{
 		{ID: "unknown", ProviderKind: "river"},
 		{ID: "other", ProviderKind: "other", Metadata: deepseek.Metadata},
@@ -58,6 +59,34 @@ func TestHarnessReasoningEffortsFollowConfirmedMetadata(t *testing.T) {
 		}
 		if got := harnessThinkingFormat(entry, harnessReasoningEfforts(entry)); got != "" {
 			t.Fatal("thinking format granted without declared levels", entry.ID, got)
+		}
+	}
+}
+
+// WorkBuddy 的目录档位同样要在 Harness 里出现；关闭思考与 thinkingFormat 仍只属于 River。
+func TestHarnessReasoningEffortsCoverWorkBuddy(t *testing.T) {
+	for _, kind := range []string{workbuddyai.Kind, workbuddyai.ChinaKind} {
+		entry := catalog.Entry{ID: "deepseek-v4.1-flash", ProviderKind: kind, Metadata: catalog.Metadata{
+			ReasoningEfforts: []catalog.Effort{{Value: "low"}, {Value: "high"}, {Value: "max"}}, DefaultEffort: "high"}}
+		efforts := harnessReasoningEfforts(entry)
+		if efforts["low"] != "low" || efforts["high"] != "high" || efforts["max"] != "max" {
+			t.Fatalf("%s: workbuddy levels missing: %v", kind, efforts)
+		}
+		if _, exists := efforts["off"]; exists {
+			t.Fatalf("%s: off invented without a confirmed close level", kind)
+		}
+		if harnessThinkingFormat(entry, efforts) != "" {
+			t.Fatalf("%s: deepseek thinking format must stay River-only", kind)
+		}
+		// xhigh 是上游已声明的档位时也要出现。
+		entry.ID, entry.Metadata.ReasoningEfforts = "gpt-6.1-sol", []catalog.Effort{{Value: "low"}, {Value: "medium"}, {Value: "high"}, {Value: "xhigh"}, {Value: "max"}}
+		if harnessReasoningEfforts(entry)["xhigh"] != "xhigh" {
+			t.Fatalf("%s: declared xhigh dropped", kind)
+		}
+		// 只有单档位的 WorkBuddy 模型不声明。
+		single := catalog.Entry{ID: "hy4std", ProviderKind: kind, Metadata: catalog.Metadata{ReasoningEfforts: []catalog.Effort{{Value: "high"}}}}
+		if harnessReasoningEfforts(single) != nil {
+			t.Fatalf("%s: single level advertised", kind)
 		}
 	}
 }
