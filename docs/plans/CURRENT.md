@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+本地构建：[TASK-20261202-002](../tasks/completed/2026-12/TASK-20261202-002-build-local-v2.5.2-beta.4.md) 已交付 `v2.5.2-beta.4` Windows amd64 生产安装包，包含 Antigravity CLI 归属修复。质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `ab5efca778e21e90513216f707152b08ca42794e4e2f88aa01d922bfa50773c7`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。
+
 已修复：[TASK-20261202-001](../tasks/completed/2026-12/TASK-20261202-001-antigravity-cli-request-attribution.md) `agy` 读取桌面端 `~/.gemini/config/config.json` 自动接入网关后，请求明细与 CLI 用量不再记成桌面端：按 User-Agent 的 `antigravity/cli` 固定标记归属为「Antigravity CLI」，桌面端（`hub`）保持原归属。`task verify` EXIT=0（Vitest 166 文件 / 1012 项、全部 Go 包、Windows 开发版构建）。
 
 本地构建：[TASK-20261201-002](../tasks/completed/2026-12/TASK-20261201-002-build-local-v2.5.2-beta.3.md) 已交付 `v2.5.2-beta.3` Windows amd64 生产安装包，包含 Antigravity CLI 多账号池和独立用量统计。完整质量门、NSIS、Windows 版本资源、SHA256 和模拟迁移 `055 → 056` 均通过。安装包未签名、未安装、未公开；待用户本地覆盖更新。版本准备提交 `22d795ab`。
