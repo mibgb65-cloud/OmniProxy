@@ -171,7 +171,9 @@ EXIT=0
 
 ## Commit
 
-见本次修复的提交与后续构建记录。
+```text
+36f02782 refactor(activity): record antigravity cli usage with normal requests
+```
 
 ---
 
