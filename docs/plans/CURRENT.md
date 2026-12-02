@@ -2,7 +2,7 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
-进行中：[TASK-20261202-008](../tasks/active/TASK-20261202-008-build-local-v2.5.2-beta.7.md) 构建 `v2.5.2-beta.7` 本地生产安装包，内容为 WorkBuddy 模型在 DeepSeek Harness 中声明推理档位。
+本地构建：[TASK-20261202-008](../tasks/completed/2026-12/TASK-20261202-008-build-local-v2.5.2-beta.7.md) 已交付 `v2.5.2-beta.7` Windows amd64 生产安装包，内容为 WorkBuddy 模型在 DeepSeek Harness 中声明推理档位（无新增迁移，仍为 `057`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `989fbb508d958906466c009ff6b9e0b0248fd4b87426bf7a044f731273f1adb9`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `c7a5ad4a`。
 
 已完成：[TASK-20261202-007](../tasks/completed/2026-12/TASK-20261202-007-workbuddy-harness-effort.md) WorkBuddy 模型在 Harness 中按账号目录的已确认档位出现 Effort 菜单（含 `xhigh`），实现 `0d6d6f83`。
 
