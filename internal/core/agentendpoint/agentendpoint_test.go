@@ -65,3 +65,26 @@ func TestRuntimeSeparatesCodexRuntimes(t *testing.T) {
 		t.Fatalf("其他客户端被改写: %q", got)
 	}
 }
+
+// TestRuntimeSeparatesAntigravityRuntimes 断言共用接入 Key 时按来源标识区分 CLI 与
+// 桌面端：只认 antigravity/cli 固定标记，hub 形态和未知来源保持 antigravity。
+func TestRuntimeSeparatesAntigravityRuntimes(t *testing.T) {
+	for _, test := range []struct {
+		name             string
+		client, ua, want string
+	}{
+		{"cli", "antigravity", "antigravity/cli/1.5.21 (aidev_client; os_type=windows; arch=amd64; auth_method=gateway)", "antigravity-cli"},
+		{"cli-upper", "antigravity", "Antigravity/CLI/1.5.21 (aidev_client)", "antigravity-cli"},
+		{"desktop-hub", "antigravity", "antigravity/hub/2.30.0 aidev_client; os_type=windows", "antigravity"},
+		{"unknown", "antigravity", "antigravity/2.30.0 (aidev_client)", "antigravity"},
+		{"empty", "antigravity", "", "antigravity"},
+		{"cli-key-stays", "antigravity-cli", "antigravity/hub/2.30.0", "antigravity-cli"},
+	} {
+		if got := Runtime(test.client, "", test.ua); got != test.want {
+			t.Fatalf("%s: Runtime(%q, %q) = %q, want %q", test.name, test.client, test.ua, got, test.want)
+		}
+	}
+	if got := Runtime("codex", "", "antigravity/cli/1.5.21"); got != "codex" {
+		t.Fatalf("Codex 归属被 Antigravity 标记改写: %q", got)
+	}
+}

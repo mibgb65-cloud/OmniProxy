@@ -57,3 +57,30 @@ func TestServeHTTPPassesAuthorizedClientToAccounting(t *testing.T) {
 		t.Fatal("unauthorized request recorded", recorder.Code, observer.calls)
 	}
 }
+
+// CLI 会读取桌面端的网关配置，两者共用同一接入 Key；首条记录必须按来源标识细化，
+// 否则 agy 的请求会被记成桌面端。
+func TestServeHTTPAttributesAntigravityRuntimesByUserAgent(t *testing.T) {
+	body := `{"model":"gemini-4-neon-high","messages":[{"role":"user","content":"hi"}],"stream":false}`
+	for _, test := range []struct {
+		userAgent, want string
+	}{
+		{"antigravity/cli/1.5.21 (aidev_client; os_type=windows; arch=amd64; auth_method=gateway)", "antigravity-cli"},
+		{"antigravity/hub/2.30.0 aidev_client; os_type=windows", "antigravity"},
+	} {
+		observer := &beginObserver{}
+		server := New(Options{Port: 0, Models: []string{"gemini-4-neon-high"}, Observer: observer,
+			Authorize: func(_ context.Context, key string) (string, bool) { return "antigravity", key == "agent-key" },
+			Upstream: upstreamFunc(func(_ context.Context, _ Request, _ func(Response) error) error {
+				return nil
+			})})
+		request := httptest.NewRequest(http.MethodPost, "http://127.0.0.1:0/v1/chat/completions", strings.NewReader(body))
+		request.Header.Set("Content-Type", "application/json")
+		request.Header.Set("X-Api-Key", "agent-key")
+		request.Header.Set("User-Agent", test.userAgent)
+		server.ServeHTTP(httptest.NewRecorder(), request)
+		if observer.calls != 1 || observer.begun.Client != test.want {
+			t.Fatalf("user agent %q recorded as %q, want %q", test.userAgent, observer.begun.Client, test.want)
+		}
+	}
+}

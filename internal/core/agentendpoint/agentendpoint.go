@@ -56,19 +56,32 @@ var codexRuntimes = []struct {
 	{"codex-vscode", []string{"codex_vscode", "codex-vscode"}},
 }
 
-// Runtime 返回可记入请求归属的运行形态：Codex 按来源标识细化，其余客户端原样返回。
+// antigravityCLIMarker 是 Antigravity CLI 自己声明的来源段。桌面端共用同一接入 Key，
+// 但产品段是 hub（上行 UA 也按它模仿），只有 CLI 的 User-Agent 以 antigravity/cli 开头。
+const antigravityCLIMarker = "antigravity/cli"
+
+// Runtime 返回可记入请求归属的运行形态：Codex 按来源标识细化，Antigravity 区分
+// CLI 与桌面端，其余客户端原样返回。
 // 来源标识按 originator 优先、User-Agent 次之的顺序匹配，因为桌面应用会沿用 CLI 的 User-Agent。
 func Runtime(client, originator, userAgent string) string {
-	if client != "codex" {
-		return client
-	}
-	for _, source := range []string{originator, userAgent} {
-		value := strings.ToLower(source)
-		for _, runtime := range codexRuntimes {
-			for _, marker := range runtime.markers {
-				if strings.Contains(value, marker) {
-					return runtime.client
+	switch client {
+	case "codex":
+		for _, source := range []string{originator, userAgent} {
+			value := strings.ToLower(source)
+			for _, runtime := range codexRuntimes {
+				for _, marker := range runtime.markers {
+					if strings.Contains(value, marker) {
+						return runtime.client
+					}
 				}
+			}
+		}
+	case "antigravity":
+		// CLI 会读取桌面端的网关配置，因此同一接入 Key 下只能靠来源标识区分；
+		// 只认固定标记，桌面端的 hub 形态保持原样。
+		for _, source := range []string{originator, userAgent} {
+			if strings.Contains(strings.ToLower(source), antigravityCLIMarker) {
+				return AntigravityCLI
 			}
 		}
 	}

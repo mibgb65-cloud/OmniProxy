@@ -186,6 +186,13 @@ Google 账号支持普通 Gemini API Key 和独立 Antigravity 订阅登录。�
 - Windows 已安装 `agy`、启用至少一个 Google 订阅账号并同步模型后，启动本地网关，
   在「网关 → 本地 Agent 接入 → Antigravity CLI」选择工作目录并启动。终端可用 `/model`
   切换当前 Google 订阅目录中的模型；账号和目录更新后重新启动 CLI 可刷新选项。
+- `agy` 自己会读取桌面端 2.30+ 的 `~/.gemini/config/config.json`（不读旧版
+  `~/.antigravity/settings.json`）。因此桌面端已连接网关时，任何终端里直接运行 `agy`
+  都会走同一网关，无需从网关页启动；此时它复用桌面端的接入 Key、访问
+  `/v1/chat/completions`（无 `/agy` 前缀），桌面端断开后该配置同时失效。
+- 两种来源的请求都按 User-Agent 归属为「Antigravity CLI」：CLI 的来源段固定是
+  `antigravity/cli`，桌面端是 `hub`，共用接入 Key 也能区分。从网关页启动的会话另用
+  独立的本机接入 Key 和 `/agy` 前缀，因此不受桌面端断开影响。
 - 该会话使用独立的本机接入 Key、`/agy/v1/chat/completions` 和 Google 订阅原生模型。
   复用谷歌订阅的轮换方式、首选档位、额度预判和故障切换；不使用 Google API Key
   账号、不匹配全局模型别名，也不会切换到其他提供商。

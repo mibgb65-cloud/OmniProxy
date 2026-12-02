@@ -121,7 +121,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// 正文尚未读取，档位在解析后由 Trace.Update 补写。
-	trace, err := s.beginTrace(r.Context(), protocol, "http", client, "")
+	// 首条记录与 passthrough 一样写入细化后的运行形态，否则共用接入 Key 的
+	// CLI 与桌面端无法区分。
+	trace, err := s.beginTrace(r.Context(), protocol, "http", recordedClient(client, r.Header), "")
 	if err != nil {
 		writeFailure(w, err)
 		return

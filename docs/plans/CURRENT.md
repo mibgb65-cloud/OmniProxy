@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+已修复：[TASK-20261202-001](../tasks/completed/2026-12/TASK-20261202-001-antigravity-cli-request-attribution.md) `agy` 读取桌面端 `~/.gemini/config/config.json` 自动接入网关后，请求明细与 CLI 用量不再记成桌面端：按 User-Agent 的 `antigravity/cli` 固定标记归属为「Antigravity CLI」，桌面端（`hub`）保持原归属。`task verify` EXIT=0（Vitest 166 文件 / 1012 项、全部 Go 包、Windows 开发版构建）。
+
 本地构建：[TASK-20261201-002](../tasks/completed/2026-12/TASK-20261201-002-build-local-v2.5.2-beta.3.md) 已交付 `v2.5.2-beta.3` Windows amd64 生产安装包，包含 Antigravity CLI 多账号池和独立用量统计。完整质量门、NSIS、Windows 版本资源、SHA256 和模拟迁移 `055 → 056` 均通过。安装包未签名、未安装、未公开；待用户本地覆盖更新。版本准备提交 `22d795ab`。
 
 已完成：[TASK-20261201-001](../tasks/completed/2026-12/TASK-20261201-001-antigravity-cli-pool-usage.md) Windows Antigravity CLI 可从网关页使用 Google 订阅多账号池；迁移 `056` 按独立客户端身份长期保存请求数与 Token。完整质量门及 `agy 1.5.21` 假上游会话通过，未使用真实订阅账号。实现提交 `7d14d2b3`。
