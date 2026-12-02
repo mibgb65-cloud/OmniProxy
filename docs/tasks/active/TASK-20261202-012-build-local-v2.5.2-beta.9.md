@@ -48,13 +48,30 @@ In Progress
 
 # Progress
 
-- 已创建任务记录。
+- 已创建任务记录，版本与发布说明提交为 `4b5b366a`。
+- `scripts/build-release.ps1` 一次通过：完整质量门、NSIS 打包、Windows 版本资源与发布资产校验。
+- `build/windows/info.json` 由脚本重写后带 CRLF，已改回 LF；`generate:icons` 顺带重写了
+  `build/darwin/icons.icns` 与 `build/windows/icon.ico`（体积不同、与本次变更无关），已还原。
 
 ---
 
 # Implementation Result
 
-（待填写）
+- 本地 Windows amd64 生产安装包：
+  `release-assets/v2.5.2-beta.9/OmniProxy-Setup-v2.5.2-beta.9-windows-amd64.exe`
+  （21,714,824 字节），附同名 `.sha256`。安装器未签名（`NotSigned`）。
+- SHA256：`eda8d0715865c9ccb8092d03b3b30e02f4d667079cce3dcb70cf6aa2c7a8e10e`（独立复算一致）。
+- 应用与前端版本 `2.5.2-beta.9`，Windows 数字资源 `2.5.2.0`，NSIS 基础版本 `2.5.2`。
+- 包含 [TASK-20261202-011](../completed/2026-12/TASK-20261202-011-merge-cli-usage-into-records.md)：
+  Antigravity CLI 用量并入常规记录，迁移 `058` 删除 `usage_client_totals`。
+- 迁移版本 `058`（相对 Beta.8 的 `057` 新增一条删表迁移）。
+
+## Local Upgrade
+
+1. 托盘完全退出旧版并备份数据目录，覆盖安装到原程序目录并保留数据位置。
+2. 「关于」确认 `2.5.2-beta.9`；首次启动会应用迁移 `058`，删除旧的 CLI 专用用量表。
+3. 打开「用量」：`Antigravity CLI` 卡片消失，CLI 请求计入常规统计；请求明细的 Agent 列
+   仍标注「Antigravity CLI」。
 
 ---
 
@@ -62,36 +79,48 @@ In Progress
 
 ## Tests
 
-- [ ] Unit Tests
-- [ ] Integration Tests
-- [ ] E2E Tests
+- [x] Unit Tests：Go 全量（`task verify` 内）
+- [x] Integration Tests：`TestAntigravityCLIUsesSubscriptionPoolAndAccountsUsage`
+- [ ] E2E Tests：N/A（真实 `agy` 会话由用户本机验收）
 
 ## Quality Checks
 
-- [ ] Format
-- [ ] Lint
-- [ ] Type Check
-- [ ] Test
-- [ ] Build
-- [ ] Verify
+- [x] Format
+- [x] Lint
+- [x] Type Check
+- [x] Test
+- [x] Build
+- [x] Verify
 
 ## Verification Result
 
-（待填写）
+```text
+pwsh -File scripts/build-release.ps1 -Version v2.5.2-beta.9 -OutputDirectory release-assets/v2.5.2-beta.9
+EXIT=0
+```
+
+- 日志 `.gotmp/release-v2.5.2-beta.9.log`：格式检查、`go vet`、`staticcheck`、ESLint、类型检查、
+  Go 全量、Vitest `165 passed (165)` / `1015 passed (1015)`、Windows 生产编译、NSIS 打包、
+  Windows 版本资源校验、发布资产校验。
+- 独立复算安装包 SHA256 与 `.sha256` 一致；`Get-AuthenticodeSignature` 为 `NotSigned`；
+  安装器 `FileVersion`／`ProductVersion` 为 `2.5.2`。
+- 未运行安装器或应用，未打标签、推送或公开发布。
 
 ---
 
 # Documentation
 
-- [ ] `docs/releases/v2.5.2-beta.9.md`
-- [ ] `docs/releases/v2.5.2.md`
-- [ ] `docs/plans/CURRENT.md`
+- [x] `docs/releases/v2.5.2-beta.9.md`
+- [x] `docs/releases/v2.5.2.md`
+- [x] `docs/plans/CURRENT.md`
 
 ---
 
 # Deviations
 
-（待填写）
+- `scripts/set-release-version.ps1` 重写 `build/windows/info.json` 时产生 CRLF，提交前已改回 LF。
+- 构建过程顺带重写了两个图标资源（`icons.icns`、`icon.ico`），与本次变更无关，已还原为
+  仓库版本。
 
 ---
 
@@ -99,16 +128,16 @@ In Progress
 
 ## Commit
 
-（待填写）
+见对应构建提交与归档提交。
 
 ---
 
 # Result
 
-（待填写）
+本地 Beta.9 安装包已交付，等待用户覆盖更新后确认用量页不再有独立的 Antigravity CLI 卡片。
 
 ---
 
 # Completed
 
-（待填写）
+2026-12-02 21:48（Asia/Singapore）

@@ -2,7 +2,9 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
-已完成：[TASK-20261202-011](../tasks/completed/2026-12/TASK-20261202-011-merge-cli-usage-into-records.md) 用量页不再有「Antigravity CLI」独立累计：CLI 请求按普通请求记账并计入既有聚合，迁移 `058` 删除迁移 `056` 引入的 `usage_client_totals`；请求明细仍按 User-Agent 标注「Antigravity CLI」。
+本地构建：[TASK-20261202-012](../tasks/active/TASK-20261202-012-build-local-v2.5.2-beta.9.md) 已交付 `v2.5.2-beta.9` Windows amd64 生产安装包，内容为 Antigravity CLI 用量并入常规记录（迁移 `058` 删除 `usage_client_totals`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `eda8d0715865c9ccb8092d03b3b30e02f4d667079cce3dcb70cf6aa2c7a8e10e`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `4b5b366a`。
+
+已完成：[TASK-20261202-011](../tasks/completed/2026-12/TASK-20261202-011-merge-cli-usage-into-records.md) 用量页不再有「Antigravity CLI」独立累计：CLI 请求按普通请求记账并计入既有聚合，迁移 `058` 删除迁移 `056` 引入的 `usage_client_totals`；请求明细仍按 User-Agent 标注「Antigravity CLI」。实现提交 `36f02782`。
 
 本地构建：[TASK-20261202-010](../tasks/completed/2026-12/TASK-20261202-010-build-local-v2.5.2-beta.8.md) 已交付 `v2.5.2-beta.8` Windows amd64 生产安装包，内容为 Codex 在模型独立路由模式下透明转发按路由改写顶层 `model`（无新增迁移，仍为 `057`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `fb40c2375252f1c41a969664e53e7a97c9b360f1c463fab0809c0dbc4c0722d3`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `a0f070d6`。
 
