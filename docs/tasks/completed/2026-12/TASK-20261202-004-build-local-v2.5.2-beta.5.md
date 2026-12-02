@@ -135,6 +135,7 @@ EXIT=0
 9e9d2ec3 feat(routing): add aggregate/independent modes and global model switches
 34703187 docs(tasks): record routing mode and model switch task
 acc00e06 chore(release): prepare v2.5.2-beta.5 local production build
+29d8fac1 chore(release): build v2.5.2-beta.5 local production installer
 ```
 
 ---
