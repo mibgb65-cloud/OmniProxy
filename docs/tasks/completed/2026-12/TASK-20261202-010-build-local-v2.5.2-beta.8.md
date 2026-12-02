@@ -125,7 +125,11 @@ EXIT=0
 
 ## Commit
 
-见对应构建提交与归档提交。
+```text
+e22c3f54 fix(proxy): rewrite routed model in transparent passthrough
+a0f070d6 chore(release): prepare v2.5.2-beta.8 local production build
+db12deb5 chore(release): build v2.5.2-beta.8 local production installer
+```
 
 ---
 
