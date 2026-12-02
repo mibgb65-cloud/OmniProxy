@@ -168,7 +168,7 @@ None.
 ## Commit
 
 ```text
-Not committed by Agent.
+8d1ab642 fix(gateway): 按 User-Agent 区分 Antigravity CLI 与桌面端归属
 ```
 
 ---
