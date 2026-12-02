@@ -15,7 +15,6 @@ import type {
   HourUsage,
   ModelDay,
   CacheUsage,
-  ClientUsage,
   Reliability,
 } from "../../bindings/omniproxy/internal/application/activity"
 export type {
@@ -32,7 +31,6 @@ export type {
   HourUsage,
   ModelDay,
   CacheUsage,
-  ClientUsage,
   Reliability,
 }
 export type ProviderModelUsage = ProviderModel

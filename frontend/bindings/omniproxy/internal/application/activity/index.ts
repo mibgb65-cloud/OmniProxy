@@ -6,7 +6,6 @@ export type {
     AttemptItem,
     Breakdown,
     CacheUsage,
-    ClientUsage,
     DashboardInfo,
     DashboardModel,
     DashboardPoint,

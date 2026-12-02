@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { readUsage } from "../../services/activity"
-import { AntigravityCLIUsage } from "./antigravity-cli-usage"
 import { ProviderModelUsageView } from "./provider-model-usage"
 import { UsageCalendar } from "./usage-calendar"
 import { UsageComposition } from "./usage-composition"
@@ -56,7 +55,6 @@ export function UsageView() {
             cache={cache}
             reliability={reliability}
           />
-          {data.antigravityCLI ? <AntigravityCLIUsage usage={data.antigravityCLI} /> : null}
           <UsageDailyChart days={days} />
           <UsageCalendar days={calendar} />
           <div className="grid min-w-0 gap-4 xl:grid-cols-2">

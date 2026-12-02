@@ -20,8 +20,9 @@ Antigravity 通道（桌面端与 CLI）是这条规则的作用域例外：它�
 `agentinstall` 为 Windows 的交互 `agy` 子进程注入官方网关环境变量和会话覆盖参数；
 不写桌面端／CLI 原配置。`agentendpoint` 的 `/agy` 固定前缀和独立 Key 绑定
 `antigravity-cli`；`routing` 的目录与路由共享只含已启用 Google 订阅账号的快照。
-复用 Chat SSE 转发、现有订阅账号轮换及上游用量采集。迁移 056 的客户端汇总按请求
-事务累计已报告的差值，不依赖保留的请求明细，不读取 CLI 会话文件。
+复用 Chat SSE 转发、现有订阅账号轮换及上游用量采集。CLI 请求按普通请求记账：归属写在
+`request_records.client_id`，用量进既有的全局／服务商／模型聚合；迁移 056 曾单独维护的
+`usage_client_totals` 已在迁移 058 删除，不再有第二份只覆盖 CLI 的台账，也不读取 CLI 会话文件。
 
 ## 请求正文记录与 XLSX 导出（2026-11-19）
 

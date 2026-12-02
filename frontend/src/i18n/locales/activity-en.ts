@@ -6,14 +6,6 @@ export const activityEn = {
   "activity.output": "Output tokens",
   "activity.requests": "Total requests",
   "activity.coverage": "Complete usage for {{known}} / {{total}} requests",
-  "activity.agyUsageScope":
-    "Includes only CLI requests through OmniProxy. Token counts come from the upstream service; cached tokens are already included in input.",
-  "activity.agyRequests": "Requests",
-  "activity.agyTotal": "Reported total tokens",
-  "activity.agyInput": "Input tokens",
-  "activity.agyOutput": "Output tokens",
-  "activity.agyCached": "Cached input tokens",
-  "activity.agyComplete": "Complete usage / requests",
   "activity.usageNote":
     "Counts usage reported by upstream, including reported parts of failed requests. Lifetime and daily totals retain deleted accounts.",
   "activity.totalTokens": "Total tokens",

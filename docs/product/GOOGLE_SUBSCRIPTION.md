@@ -204,8 +204,8 @@ Google 账号支持普通 Gemini API Key 和独立 Antigravity 订阅登录。�
   账号、不匹配全局模型别名，也不会切换到其他提供商。
 - 网关地址、Key、模型与内部档位映射只注入新进程。不会改写 `agy` 设置、PowerShell
   配置、系统代理或 Google 凭据；原来单独运行 `agy` 的行为不变。网关端口变动后须重新启动该会话。
-- 请求明细的 Agent 列显示「Antigravity CLI」。用量页单独累计经网关的请求数及上游
-  已报告的 Token；它是全局网关用量的子集，不包含直接调用 Google 或旧 CLI 会话。
+- 请求明细的 Agent 列显示「Antigravity CLI」。用量按普通请求计入既有聚合，不单独累计；
+  只有经过网关的请求被统计，不包含直接调用 Google 或旧 CLI 会话。
 
 ## 失败排查
 

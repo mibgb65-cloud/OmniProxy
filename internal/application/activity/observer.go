@@ -34,9 +34,6 @@ func (s *Service) Begin(ctx context.Context, event proxy.RequestEvent) error {
 		if err := beginDashboard(ctx, tx, event.StartedAt); err != nil {
 			return ErrUnavailable
 		}
-		if err := addClientUsage(ctx, tx, event.Client, accountUsageDelta{requests: 1}); err != nil {
-			return ErrUnavailable
-		}
 	}
 	if err := prune(ctx, tx); err != nil {
 		return ErrUnavailable
@@ -65,9 +62,9 @@ func (s *Service) Update(ctx context.Context, event proxy.RequestEvent) error {
 	var oldInput, oldOutput int64
 	var oldCached sql.NullInt64
 	var oldComplete, oldInputKnown, oldOutputKnown bool
-	var oldSubject, state, startedAt, client string
-	if tx.QueryRowContext(ctx, `SELECT input_tokens,output_tokens,usage_complete,subject,state,started_at,input_known,output_known,cached_input_tokens,client_id FROM request_records WHERE id=?`, event.ID).
-		Scan(&oldInput, &oldOutput, &oldComplete, &oldSubject, &state, &startedAt, &oldInputKnown, &oldOutputKnown, &oldCached, &client) != nil {
+	var oldSubject, state, startedAt string
+	if tx.QueryRowContext(ctx, `SELECT input_tokens,output_tokens,usage_complete,subject,state,started_at,input_known,output_known,cached_input_tokens FROM request_records WHERE id=?`, event.ID).
+		Scan(&oldInput, &oldOutput, &oldComplete, &oldSubject, &state, &startedAt, &oldInputKnown, &oldOutputKnown, &oldCached) != nil {
 		return ErrUnavailable
 	}
 	if state != "pending" {
@@ -113,10 +110,6 @@ func (s *Service) Update(ctx context.Context, event proxy.RequestEvent) error {
 			}
 		}
 		if err := updateAccountUsage(ctx, tx, event, key, delta); err != nil {
-			return ErrUnavailable
-		}
-		delta.requests = 0 // 客户端请求数在 Begin 时记录，不随目标账号或重试改变。
-		if err := addClientUsage(ctx, tx, client, delta); err != nil {
 			return ErrUnavailable
 		}
 	}

@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+已完成：[TASK-20261202-011](../tasks/active/TASK-20261202-011-merge-cli-usage-into-records.md) 用量页不再有「Antigravity CLI」独立累计：CLI 请求按普通请求记账并计入既有聚合，迁移 `058` 删除迁移 `056` 引入的 `usage_client_totals`；请求明细仍按 User-Agent 标注「Antigravity CLI」。
+
 本地构建：[TASK-20261202-010](../tasks/completed/2026-12/TASK-20261202-010-build-local-v2.5.2-beta.8.md) 已交付 `v2.5.2-beta.8` Windows amd64 生产安装包，内容为 Codex 在模型独立路由模式下透明转发按路由改写顶层 `model`（无新增迁移，仍为 `057`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `fb40c2375252f1c41a969664e53e7a97c9b360f1c463fab0809c0dbc4c0722d3`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `a0f070d6`。
 
 已完成：[TASK-20261202-009](../tasks/completed/2026-12/TASK-20261202-009-codex-passthrough-model-rewrite.md) Codex 在模型独立路由模式下报「此模型不可用」的根因修复——`/codex/v1` 透明转发此前把装饰 ID `模型(服务商)` 逐字节发给上游，上游以 400 拒绝；现在首次尝试时只把正文顶层 `model` 换成路由后的型号，其余字段与响应仍原样。同时删除用户 Codex 配置里被忽略的根级 `trust_level`（备份后仅删 1 行）。实现提交 `e22c3f54`，`task verify` EXIT=0。

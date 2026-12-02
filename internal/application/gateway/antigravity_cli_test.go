@@ -69,9 +69,10 @@ func TestAntigravityCLIUsesSubscriptionPoolAndAccountsUsage(t *testing.T) {
 	if request.Client != agentendpoint.AntigravityCLI || request.AccountID != "acct_b" || request.AttemptCount != 2 {
 		t.Fatalf("request attribution: %+v", request)
 	}
+	// CLI 请求只按普通请求记账：归属写在请求明细，用量进既有全局聚合，不再有单独台账。
 	usage, err := observer.Usage(context.Background())
-	if err != nil || usage.AntigravityCLI == nil || usage.AntigravityCLI.Total.Requests != 1 || usage.AntigravityCLI.Total.TotalTokens != "5" || usage.AllTime.TotalTokens != "5" {
-		t.Fatalf("usage: %+v err=%v", usage.AntigravityCLI, err)
+	if err != nil || usage.AllTime.Requests != 1 || usage.AllTime.TotalTokens != "5" {
+		t.Fatalf("usage: %+v err=%v", usage.AllTime, err)
 	}
 	call("POST", "/agy/v1/chat/completions", "fixture-cli", strings.Replace(body, "gemini-test", "gemini-api-only", 1), 400)
 	if auth.sequence() != "acct_a,acct_b" {

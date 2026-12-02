@@ -6,14 +6,6 @@ export const activityZh = {
   "activity.output": "输出 Token",
   "activity.requests": "累计请求",
   "activity.coverage": "完整用量 {{known}} / {{total}} 请求",
-  "activity.agyUsageScope":
-    "仅累计经 OmniProxy 网关的 CLI 请求；Token 以上游报告为准，缓存已包含在输入中，不重复相加。",
-  "activity.agyRequests": "请求数",
-  "activity.agyTotal": "已报告合计 Token",
-  "activity.agyInput": "输入 Token",
-  "activity.agyOutput": "输出 Token",
-  "activity.agyCached": "命中缓存 Token",
-  "activity.agyComplete": "完整用量 / 请求",
   "activity.usageNote":
     "统计上游已报告的用量，包含失败请求的已报告部分。累计与每日汇总保留已删除账号的记录。",
   "activity.totalTokens": "合计 Token",

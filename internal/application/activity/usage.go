@@ -74,11 +74,6 @@ func (s *Service) Usage(ctx context.Context) (UsageInfo, error) {
 	if result.Cache, err = s.cacheUsage(ctx); err != nil {
 		return result, err
 	}
-	cli, err := s.antigravityCLIUsage(ctx)
-	if err != nil {
-		return result, err
-	}
-	result.AntigravityCLI = &cli
 	result.ProviderModels, err = s.providerModels(ctx, families)
 	return result, err
 }
