@@ -2,7 +2,9 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
-进行中：[TASK-20261202-007](../tasks/active/TASK-20261202-007-workbuddy-harness-effort.md) WorkBuddy 模型在 DeepSeek Harness 中没有 Effort 菜单：按账号目录的已确认档位声明 `reasoningEfforts`（含 `xhigh`），随后构建新的本地 Beta。
+进行中：[TASK-20261202-008](../tasks/active/TASK-20261202-008-build-local-v2.5.2-beta.7.md) 构建 `v2.5.2-beta.7` 本地生产安装包，内容为 WorkBuddy 模型在 DeepSeek Harness 中声明推理档位。
+
+已完成：[TASK-20261202-007](../tasks/completed/2026-12/TASK-20261202-007-workbuddy-harness-effort.md) WorkBuddy 模型在 Harness 中按账号目录的已确认档位出现 Effort 菜单（含 `xhigh`），实现 `0d6d6f83`。
 
 本地构建：[TASK-20261202-006](../tasks/completed/2026-12/TASK-20261202-006-build-local-v2.5.2-beta.6.md) 已交付 `v2.5.2-beta.6` Windows amd64 生产安装包，内容为 Antigravity 原始模型 ID 与推理档位修复、Claude／GPT-OSS 模型族接入（无新增迁移，仍为 `057`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `ca1c405d92f73997632b38f38ed1267d7b52c9d15176b9b3b785b9b59d756a20`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `c9268cc4`。
 
