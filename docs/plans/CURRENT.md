@@ -2,7 +2,7 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
-进行中：[TASK-20261202-006](../tasks/active/TASK-20261202-006-build-local-v2.5.2-beta.6.md) 构建 `v2.5.2-beta.6` 本地生产安装包，内容为 Antigravity 原始模型 ID 与推理档位修复、Claude／GPT-OSS 模型族接入。
+本地构建：[TASK-20261202-006](../tasks/completed/2026-12/TASK-20261202-006-build-local-v2.5.2-beta.6.md) 已交付 `v2.5.2-beta.6` Windows amd64 生产安装包，内容为 Antigravity 原始模型 ID 与推理档位修复、Claude／GPT-OSS 模型族接入（无新增迁移，仍为 `057`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `ca1c405d92f73997632b38f38ed1267d7b52c9d15176b9b3b785b9b59d756a20`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `c9268cc4`。
 
 已完成：[TASK-20261202-005](../tasks/completed/2026-12/TASK-20261202-005-antigravity-effort-and-claude-models.md) Antigravity 通道在两种路由模式下都使用原始模型 ID，型号表达的档位优先于正文默认档位；Claude／GPT-OSS 按模型族接入（实现 `887a2622`）。
 
