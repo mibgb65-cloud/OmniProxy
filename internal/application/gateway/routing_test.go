@@ -56,7 +56,7 @@ func TestLocalGatewayAliasRewriteAndDynamicModels(t *testing.T) {
 	if _, err := db.Exec(string(order)); err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"026_mimo_settings.sql", "027_stepfun_settings.sql"} {
+	for _, name := range []string{"026_mimo_settings.sql", "027_stepfun_settings.sql", "057_routing_mode_and_model_exposure.sql"} {
 		settings, err := os.ReadFile("../../../migrations/" + name)
 		if err != nil {
 			t.Fatal(err)

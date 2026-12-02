@@ -7,7 +7,9 @@ import {
   createRoute,
   listDefaultRoutes,
   listRoutes,
+  setModelEnabled,
   setModelPreferredProvider,
+  setRoutingMode,
   type DefaultModelRoute,
 } from "../../services/routing"
 import { useUIStore } from "../../stores/ui-store"
@@ -32,6 +34,9 @@ vi.mock("../../services/routing", () => ({
   listDefaultRoutes: vi.fn(),
   setModelPreferredProvider: vi.fn(),
   previewRoute: vi.fn(),
+  getRoutingMode: vi.fn().mockResolvedValue("aggregate"),
+  setRoutingMode: vi.fn(),
+  setModelEnabled: vi.fn(),
 }))
 
 let mappings: DefaultModelRoute[]
@@ -184,5 +189,64 @@ describe("默认模型映射与服务商优先选择", () => {
     expect(
       await screen.findByRole("heading", { name: "Default model mappings" }),
     ).toBeInTheDocument()
+  })
+
+  it("切换路由模式立即保存，并说明两种模式的差别", async () => {
+    vi.mocked(setRoutingMode).mockResolvedValue("independent")
+    const user = userEvent.setup()
+    renderRouting()
+    await screen.findByText("当前使用：DeepSeek · deepseek-flash")
+    const modeSelector = screen.getByRole("combobox", { name: "路由模式" })
+    expect(modeSelector).toHaveTextContent("模型聚合")
+    expect(screen.getByText(/模型聚合：/)).toBeInTheDocument()
+    await selectOption(user, modeSelector, "模型独立")
+    await waitFor(() => expect(setRoutingMode).toHaveBeenCalledWith("independent"))
+  })
+
+  it("关闭模型会立即保存，但该行仍保留在列表中", async () => {
+    const user = userEvent.setup()
+    renderRouting()
+    await screen.findByText("当前使用：DeepSeek · deepseek-flash")
+    await user.click(screen.getByRole("switch", { name: "允许客户端接入 deepseek-flash" }))
+    await waitFor(() => expect(setModelEnabled).toHaveBeenCalledWith("deepseek-flash", false))
+    expect(screen.getByText("当前使用：DeepSeek · deepseek-flash")).toBeInTheDocument()
+  })
+
+  it("已关闭的模型标注状态，可以重新开启", async () => {
+    mappings = [{ ...defaultMapping, enabled: false }]
+    const user = userEvent.setup()
+    renderRouting()
+    expect(await screen.findByText("已关闭")).toBeInTheDocument()
+    expect(
+      screen.getByText("已关闭：不出现在客户端模型列表，直接调用也会被网关拒绝。"),
+    ).toBeInTheDocument()
+    const toggle = screen.getByRole("switch", { name: "允许客户端接入 deepseek-flash" })
+    expect(toggle).not.toBeChecked()
+    await user.click(toggle)
+    await waitFor(() => expect(setModelEnabled).toHaveBeenCalledWith("deepseek-flash", true))
+  })
+
+  it("独立模式的行固定服务商，不提供服务商优先级设置", async () => {
+    mappings = [
+      {
+        ...defaultMapping,
+        model: "deepseek-flash(DeepSeek)",
+        name: "deepseek-flash(DeepSeek)",
+        locked: true,
+        providers: defaultMapping.providers!.slice(0, 1),
+        preview: {
+          ...defaultMapping.preview,
+          inputModel: "deepseek-flash(DeepSeek)",
+          locked: true,
+        },
+      },
+    ]
+    renderRouting()
+    expect(
+      await screen.findByText("服务商由独立路由模式固定为 DeepSeek，需切换模式才能改选。"),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("combobox", { name: "deepseek-flash(DeepSeek) 的优先服务商" }),
+    ).not.toBeInTheDocument()
   })
 })

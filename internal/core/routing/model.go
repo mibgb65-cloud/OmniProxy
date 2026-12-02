@@ -5,18 +5,30 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+	"unicode"
 )
+
+// MaxModelLength 是客户端模型名与别名的字节上限，客户端可见的装饰模型名同样适用。
+const MaxModelLength = 128
 
 // ErrInvalidInput 表示模型名或待改写正文不符合协议。
 var ErrInvalidInput = errors.New("routing: invalid input")
 
-// ValidModel 校验客户端模型名与别名，保持原代理的 128 字节和 ASCII 字符约束。
+// ValidModel 校验客户端模型名与别名。
+//
+// 除原有的 ASCII 字母数字与 `-_.:/` 外，还接受空格、半角括号和非 ASCII 字母数字：
+// 独立路由模式会把服务商名写成 `模型(服务商名)` 发布给客户端，因此这类名字必须
+// 既能被客户端发回，也能通过目录校验。控制字符、其它标点与首尾空格仍然拒绝。
 func ValidModel(model string) bool {
-	if len(model) == 0 || len(model) > 128 {
+	if len(model) == 0 || len(model) > MaxModelLength || strings.TrimSpace(model) != model {
 		return false
 	}
 	for _, char := range model {
-		if !(char >= 'a' && char <= 'z' || char >= 'A' && char <= 'Z' || char >= '0' && char <= '9' || strings.ContainsRune("-_.:/", char)) {
+		switch {
+		case char >= 'a' && char <= 'z', char >= 'A' && char <= 'Z', char >= '0' && char <= '9':
+		case char == '-', char == '_', char == '.', char == ':', char == '/', char == ' ', char == '(', char == ')':
+		case char > unicode.MaxASCII && (unicode.IsLetter(char) || unicode.IsDigit(char)):
+		default:
 			return false
 		}
 	}

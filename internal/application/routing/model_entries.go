@@ -39,7 +39,8 @@ func (s *Service) catalog(ctx context.Context, legacyChannels bool) ([]catalog.E
 }
 
 func catalogEntries(data snapshot, rules []core.Rule, legacyChannels bool) ([]catalog.Entry, error) {
-	ids := originalModels(data)
+	// 客户端可见 ID 随路由模式变化：聚合模式是逻辑模型，独立模式带服务商名。
+	ids := publishedModelIDs(data)
 	if legacyChannels {
 		for _, model := range data.models {
 			if publicModel(data, model.providerID, model.model) != model.model {
@@ -164,6 +165,10 @@ func catalogEntries(data snapshot, rules []core.Rule, legacyChannels bool) ([]ca
 			if entry.Metadata.ContextWindow == nil {
 				entry.Metadata = workbuddyai.ModelMetadata(entry.TargetModel)
 			}
+		}
+		if decision.Locked {
+			// 独立模式的显示名就是带服务商名的客户端可见 ID，避免同名模型难以区分。
+			entry.Name = id
 		}
 		entries = append(entries, entry)
 	}

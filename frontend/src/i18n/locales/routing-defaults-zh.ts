@@ -1,7 +1,7 @@
 export const routingDefaultsZh = {
   "routing.defaults.title": "默认模型映射",
   "routing.defaults.description":
-    "已读取的模型自动按原模型名映射，无需逐条新增规则。同名模型可配置服务商优先级，首选服务商选择后自动保存。",
+    "已读取的模型自动映射为客户端可见模型，无需逐条新增规则。同名模型可配置服务商优先级，首选服务商选择后自动保存。",
   "routing.defaults.count": "{{count}} 个模型",
   "routing.defaults.loading": "正在读取默认模型映射…",
   "routing.defaults.loadFailed": "无法读取默认映射，请刷新后重试。",
@@ -24,4 +24,18 @@ export const routingDefaultsZh = {
   "routing.defaults.policy":
     "自定义规则优先；默认映射按服务商优先级选择，跳过不可用项，未排序的服务商沿用自动选择。同一服务商内按账号创建时间选择。",
   "routing.defaults.preferredMatch": "使用优先服务商",
+  "routing.defaults.enableLabel": "允许客户端接入 {{model}}",
+  "routing.defaults.disabledBadge": "已关闭",
+  "routing.defaults.disabledHint": "已关闭：不出现在客户端模型列表，直接调用也会被网关拒绝。",
+  "routing.defaults.toggleFailed": "模型开关保存失败，当前状态已保留，请刷新后重试。",
+  "routing.defaults.lockedHint": "服务商由独立路由模式固定为 {{provider}}，需切换模式才能改选。",
+  "routing.mode.label": "路由模式",
+  "routing.mode.aggregate": "模型聚合",
+  "routing.mode.independent": "模型独立",
+  "routing.mode.aggregateHint":
+    "模型聚合：不同服务商的同名模型合并成一个客户端可见模型，网关在服务商之间按优先级自动切换。",
+  "routing.mode.independentHint":
+    "模型独立：每个服务商的模型各自成为一行，客户端可见 ID 带服务商名，例如 deepseek-v4.1-flash(WorkBuddy CN)，由客户端明确选择服务商。",
+  "routing.mode.saving": "正在保存路由模式…",
+  "routing.mode.saveFailed": "路由模式保存失败，仍使用原模式，请重试。",
 } as const

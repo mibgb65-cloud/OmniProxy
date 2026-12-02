@@ -33,6 +33,9 @@ vi.mock("../../services/routing", () => ({
   listDefaultRoutes: vi.fn().mockResolvedValue([]),
   setModelPreferredProvider: vi.fn(),
   previewRoute: vi.fn(),
+  getRoutingMode: vi.fn().mockResolvedValue("aggregate"),
+  setRoutingMode: vi.fn(),
+  setModelEnabled: vi.fn(),
 }))
 
 let saved: RouteItem[] = []

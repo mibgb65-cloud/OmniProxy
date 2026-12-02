@@ -58,6 +58,8 @@ type Preview struct {
 	PreferredProviderID string `json:"preferredProviderId,omitempty"`
 	PreferenceApplied   bool   `json:"preferenceApplied,omitempty"`
 	ProviderPriority    int    `json:"providerPriority,omitempty"`
+	// Locked 表示服务商由独立路由模式固定在模型 ID 里，不是可配置的偏好。
+	Locked bool `json:"locked,omitempty"`
 }
 
 // ProviderReader 和 AccountReader 只允许读取元数据，不暴露密钥读取能力。

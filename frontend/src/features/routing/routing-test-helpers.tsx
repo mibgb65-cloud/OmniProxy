@@ -83,6 +83,8 @@ export const ruleItem: RouteItem = {
 export const defaultMapping: DefaultModelRoute = {
   model: "deepseek-flash",
   name: "deepseek-flash",
+  enabled: true,
+  locked: false,
   providers: [
     { id: "builtin_deepseek", name: "DeepSeek", candidateCount: 1 },
     { id: "backup_ds", name: "备用 DeepSeek", candidateCount: 1 },

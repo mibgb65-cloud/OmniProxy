@@ -15,6 +15,8 @@ const codes = new Map<string, TranslationKey>([
   ["no_enabled_account", "routing.error.no_enabled_account"],
   ["no_enabled_deepseek_provider", "routing.error.no_enabled_deepseek_provider"],
   ["configuration_unavailable", "routing.error.configuration_unavailable"],
+  ["model_disabled", "routing.error.model_disabled"],
+  ["model_provider_required", "routing.error.model_provider_required"],
 ])
 export function routingErrorKey(code: string): TranslationKey {
   return codes.get(code) ?? "routing.actionFailed"

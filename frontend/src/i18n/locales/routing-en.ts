@@ -114,5 +114,8 @@ export const routingEn: Record<keyof typeof routingZh, string> = {
   "routing.error.no_enabled_account": "Target provider has no enabled accounts",
   "routing.error.no_enabled_deepseek_provider": "No DeepSeek provider is enabled",
   "routing.error.configuration_unavailable": "Could not resolve configuration",
+  "routing.error.model_disabled": "This model is turned off in model routing",
+  "routing.error.model_provider_required":
+    "Independent routing needs the provider name in the model ID",
   "routing.error.limit": "The maximum number of rules has been reached.",
 }

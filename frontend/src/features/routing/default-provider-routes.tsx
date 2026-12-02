@@ -8,12 +8,14 @@ export function DefaultProviderRoutes({
   search,
   disabled,
   onSelect,
+  onToggle,
   onConfigurePriority,
 }: {
   items: DefaultModelRoute[]
   search: string
   disabled: boolean
   onSelect: (model: string, providerId: string) => void
+  onToggle: (model: string, enabled: boolean) => void
   onConfigurePriority: (item: DefaultModelRoute) => void
 }) {
   const { t } = useTranslation()
@@ -38,6 +40,7 @@ export function DefaultProviderRoutes({
                   disabled={disabled}
                   groupProviderName={name}
                   onSelect={(providerId) => onSelect(item.model, providerId)}
+                  onToggle={(enabled) => onToggle(item.model, enabled)}
                   onConfigurePriority={() => onConfigurePriority(item)}
                 />
               ))}

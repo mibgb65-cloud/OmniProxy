@@ -114,6 +114,13 @@ func (s *Service) RouteRequest(ctx context.Context, request proxy.Request) (prox
 	request.Candidates = candidates
 	request.FixedAccount = fixed
 	if !decision.Routable {
+		// 关闭的模型与独立模式下的裸模型名都是明确的客户端错误，不再回退到别名或档位变体。
+		if decision.ErrorCode == "model_disabled" {
+			return request, proxy.Failure("model_disabled", 403)
+		}
+		if decision.ErrorCode == "model_provider_required" {
+			return request, proxy.Failure("model_provider_required", 400)
+		}
 		if decision.ErrorCode == "unsupported_model" && !decision.Matched {
 			return request, proxy.Failure("unsupported_model", 400)
 		}

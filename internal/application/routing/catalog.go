@@ -145,26 +145,16 @@ func codexLogin(a account.Item) bool {
 	return (a.AuthMethod == account.AuthSubscription || a.AuthMethod == account.AuthCodexFile) && a.AuthState == "authenticated"
 }
 
-// Models 只公布至少存在可用账号的模型，供网关和本地 Agent 选择。
+// Models 只公布当前模式下至少存在可用账号的客户端可见模型，供网关和本地 Agent 选择。
 func (s *Service) Models(ctx context.Context) ([]string, error) {
 	data, err := s.snapshot(ctx)
 	if err != nil {
 		return nil, err
 	}
 	ids := []string{}
-	seen := map[string]bool{}
-	for _, m := range data.models {
-		id := publicModel(data, m.providerID, m.model)
-		for _, a := range data.accounts {
-			if a.ID == m.accountID && a.Enabled && eligible(data, a, id) && !seen[id] {
-				ids = append(ids, id)
-				seen[id] = true
-			}
-		}
-	}
-	for _, m := range originalModels(data) {
-		if !seen[m] && evaluate(m, core.Rule{}, false, data).Routable {
-			ids = append(ids, m)
+	for _, id := range publishedModelIDs(data) {
+		if evaluate(id, core.Rule{}, false, data).Routable {
+			ids = append(ids, id)
 		}
 	}
 	return ids, nil

@@ -11,6 +11,16 @@ import * as routing$0 from "../../core/routing/models.js";
 export interface DefaultRoute {
     "model": string;
     "name": string;
+
+    /**
+     * Enabled 表示该客户端可见模型当前是否允许客户端接入；关闭的行仍会返回。
+     */
+    "enabled": boolean;
+
+    /**
+     * Locked 表示服务商由独立路由模式固定，界面不再提供服务商优先级设置。
+     */
+    "locked": boolean;
     "providers": ProviderOption[] | null;
     "preferredProviderId": string;
     "preferredProviderName": string;
@@ -73,6 +83,11 @@ export interface Preview {
     "preferredProviderId"?: string;
     "preferenceApplied"?: boolean;
     "providerPriority"?: number;
+
+    /**
+     * Locked 表示服务商由独立路由模式固定在模型 ID 里，不是可配置的偏好。
+     */
+    "locked"?: boolean;
 }
 
 /**

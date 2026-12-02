@@ -14,6 +14,19 @@ export type {
   Preview as RoutePreview,
   Rule as RoutingRule,
 }
+
+/** 路由模式：聚合把同名模型合成一行，独立让每个服务商的模型各占一行。 */
+export type RoutingMode = "aggregate" | "independent"
+
+export async function getRoutingMode(): Promise<RoutingMode> {
+  return (await AppService.RoutingMode()) === "independent" ? "independent" : "aggregate"
+}
+export function setRoutingMode(mode: RoutingMode): Promise<string> {
+  return AppService.SetRoutingMode(mode)
+}
+export function setModelEnabled(model: string, enabled: boolean): Promise<void> {
+  return AppService.SetModelEnabled(model, enabled)
+}
 export async function listDefaultRoutes(): Promise<DefaultRoute[]> {
   return (await AppService.ListDefaultRoutes()) ?? []
 }

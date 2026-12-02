@@ -5,14 +5,18 @@ import { listAccounts, listProviders } from "../../services/omniproxy"
 import {
   createRoute,
   deleteRoute,
+  getRoutingMode,
   listRoutes,
   listDefaultRoutes,
+  setModelEnabled,
   setModelPreferredProvider,
   setModelProviderOrder,
+  setRoutingMode,
   previewRoute,
   setRouteEnabled,
   updateRoute,
   type RouteInput,
+  type RoutingMode,
 } from "../../services/routing"
 
 export function useRouting() {
@@ -22,21 +26,25 @@ export function useRouting() {
   const accounts = useQuery({ queryKey: ["accounts"], queryFn: listAccounts })
   const gateway = useQuery({ queryKey: ["gateway-runtime"], queryFn: getGatewayInfo })
   const catalog = useQuery({ queryKey: ["model-catalog"], queryFn: listModelCatalog })
+  const mode = useQuery({ queryKey: ["routing-mode"], queryFn: getRoutingMode })
   const defaults = useQuery({
     queryKey: [
       "default-routes",
       providers.dataUpdatedAt,
       accounts.dataUpdatedAt,
       catalog.dataUpdatedAt,
+      mode.dataUpdatedAt,
     ],
     queryFn: listDefaultRoutes,
-    enabled: providers.isSuccess && accounts.isSuccess && catalog.isSuccess,
+    enabled: providers.isSuccess && accounts.isSuccess && catalog.isSuccess && mode.isSuccess,
     placeholderData: keepPreviousData,
   })
   async function invalidate() {
     await Promise.all([
       client.invalidateQueries({ queryKey: ["routes"] }),
       client.invalidateQueries({ queryKey: ["default-routes"] }),
+      client.invalidateQueries({ queryKey: ["routing-mode"] }),
+      client.invalidateQueries({ queryKey: ["model-catalog"] }),
       client.invalidateQueries({ queryKey: ["gateway-runtime"] }),
       client.invalidateQueries({ queryKey: ["agent-clients"] }),
     ])
@@ -67,6 +75,17 @@ export function useRouting() {
     onMutate: () => preview.reset(),
     onSuccess: invalidate,
   })
+  const routingMode = useMutation({
+    mutationFn: (next: RoutingMode) => setRoutingMode(next),
+    onMutate: () => preview.reset(),
+    onSuccess: invalidate,
+  })
+  const exposure = useMutation({
+    mutationFn: ({ model, enabled }: { model: string; enabled: boolean }) =>
+      setModelEnabled(model, enabled),
+    onMutate: () => preview.reset(),
+    onSuccess: invalidate,
+  })
   async function refresh() {
     preview.reset()
     await Promise.all([
@@ -75,6 +94,7 @@ export function useRouting() {
       accounts.refetch(),
       gateway.refetch(),
       catalog.refetch(),
+      mode.refetch(),
       defaults.refetch(),
     ])
   }
@@ -84,9 +104,12 @@ export function useRouting() {
     accounts,
     gateway,
     catalog,
+    mode,
     defaults,
     preference,
     priority,
+    routingMode,
+    exposure,
     create,
     update,
     toggle,
@@ -99,6 +122,7 @@ export function useRouting() {
       accounts.isFetching ||
       gateway.isFetching ||
       catalog.isFetching ||
+      mode.isFetching ||
       defaults.isFetching,
   }
 }

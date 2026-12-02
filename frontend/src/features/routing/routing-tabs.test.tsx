@@ -28,6 +28,9 @@ vi.mock("../../services/routing", () => ({
   listDefaultRoutes: vi.fn().mockImplementation(async () => [defaultMapping]),
   setModelPreferredProvider: vi.fn(),
   previewRoute: vi.fn(),
+  getRoutingMode: vi.fn().mockResolvedValue("aggregate"),
+  setRoutingMode: vi.fn(),
+  setModelEnabled: vi.fn(),
 }))
 
 describe("路由选项卡导航与状态保留", () => {

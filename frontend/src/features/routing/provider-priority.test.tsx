@@ -31,6 +31,9 @@ vi.mock("../../services/routing", () => ({
   setModelPreferredProvider: vi.fn(),
   setModelProviderOrder: vi.fn(),
   previewRoute: vi.fn(),
+  getRoutingMode: vi.fn().mockResolvedValue("aggregate"),
+  setRoutingMode: vi.fn(),
+  setModelEnabled: vi.fn(),
 }))
 let mappings: DefaultModelRoute[]
 beforeEach(() => {

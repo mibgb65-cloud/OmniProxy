@@ -93,7 +93,7 @@ func TestValidateMetadataRejectsUnknownEffortModelLevel(t *testing.T) {
 	if ValidateMetadata(metadata) != nil {
 		t.Fatal("official ultra level rejected")
 	}
-	metadata = Metadata{EffortModels: map[string]string{"high": "bad model"}}
+	metadata = Metadata{EffortModels: map[string]string{"high": "bad!model"}}
 	if ValidateMetadata(metadata) == nil {
 		t.Fatal("invalid variant model id accepted")
 	}

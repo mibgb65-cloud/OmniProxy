@@ -16,13 +16,19 @@ func TestExactMatchAndModelBoundaries(t *testing.T) {
 			t.Errorf("unexpected match: %s", model)
 		}
 	}
-	for _, model := range []string{"", "bad name", "中文", strings.Repeat("x", 129), "bad\nname"} {
+	for _, model := range []string{"", " bad-name", "bad-name ", strings.Repeat("x", 129), "bad\nname", "bad!name", "bad\tname"} {
 		if ValidModel(model) {
 			t.Errorf("accepted invalid model: %q", model)
 		}
 	}
 	if !ValidModel(strings.Repeat("x", 128)) {
 		t.Fatal("valid boundary rejected")
+	}
+	// 独立路由模式把服务商名写进括号，客户端要能把它发回来。
+	for _, model := range []string{"deepseek-v4.1-flash(WorkBuddy CN)", "deepseek-v4.1-flash(百度搭子 DuMate)", "模型(服务商)"} {
+		if !ValidModel(model) {
+			t.Errorf("rejected decorated model: %q", model)
+		}
 	}
 }
 

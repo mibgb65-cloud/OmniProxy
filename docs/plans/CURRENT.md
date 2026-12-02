@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+进行中：[TASK-20261202-003](../tasks/active/TASK-20261202-003-routing-modes-and-model-exposure.md) 路由页新增全局「模型聚合／模型独立」两种模式（独立模式的客户端可见 ID 为 `模型(服务商名)`），并可为每个模型关闭客户端接入（不发布 + 网关返回 `model_disabled`）；迁移 057，见 ADR-031。
+
 本地构建：[TASK-20261202-002](../tasks/completed/2026-12/TASK-20261202-002-build-local-v2.5.2-beta.4.md) 已交付 `v2.5.2-beta.4` Windows amd64 生产安装包，包含 Antigravity CLI 归属修复。质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `ab5efca778e21e90513216f707152b08ca42794e4e2f88aa01d922bfa50773c7`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。
 
 已修复：[TASK-20261202-001](../tasks/completed/2026-12/TASK-20261202-001-antigravity-cli-request-attribution.md) `agy` 读取桌面端 `~/.gemini/config/config.json` 自动接入网关后，请求明细与 CLI 用量不再记成桌面端：按 User-Agent 的 `antigravity/cli` 固定标记归属为「Antigravity CLI」，桌面端（`hub`）保持原归属。`task verify` EXIT=0（Vitest 166 文件 / 1012 项、全部 Go 包、Windows 开发版构建）。

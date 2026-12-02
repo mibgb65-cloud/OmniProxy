@@ -17,6 +17,9 @@ type snapshot struct {
 	mimoSettings MiMoSettings
 	stepSettings StepFunSettings
 	kimiSettings KimiSettings
+	// mode 与 disabled 决定客户端可见的模型 ID 集合；零值按聚合模式、全部开启处理。
+	mode     Mode
+	disabled map[string]bool
 }
 
 func (s *Service) snapshot(ctx context.Context) (snapshot, error) {
@@ -51,7 +54,19 @@ func (s *Service) snapshot(ctx context.Context) (snapshot, error) {
 	if err != nil {
 		return snapshot{}, err
 	}
-	return snapshot{providers: providers, accounts: accounts, models: models, preferences: preferences, mimoSettings: mimoSettings, stepSettings: stepSettings, kimiSettings: kimiSettings}, nil
+	mode, err := s.GetMode(ctx)
+	if err != nil {
+		return snapshot{}, err
+	}
+	disabled, err := s.disabledModels(ctx)
+	if err != nil {
+		return snapshot{}, err
+	}
+	return snapshot{
+		providers: providers, accounts: accounts, models: models, preferences: preferences,
+		mimoSettings: mimoSettings, stepSettings: stepSettings, kimiSettings: kimiSettings,
+		mode: mode, disabled: disabled,
+	}, nil
 }
 
 // List 读取配置和实时诊断，不读取凭证；删除目标后规则仍可编辑修复。
@@ -111,8 +126,24 @@ func (s *Service) Aliases(ctx context.Context) ([]string, error) {
 	return aliases, nil
 }
 
-func evaluate(model string, rule core.Rule, matched bool, data snapshot) Preview {
-	result := Preview{InputModel: model, Model: model, Matched: matched}
+// evaluate 把一个客户端可见模型 ID 解析到服务商与账号。
+//
+// 独立模式的 ID 自带服务商，解析后固定该服务商；聚合模式按同名模型的服务商顺序选择。
+// 被关闭的模型不再可路由，返回明确的 model_disabled。
+func evaluate(id string, rule core.Rule, matched bool, data snapshot) Preview {
+	logical, locked, decorated := id, provider.Configuration{}, false
+	if !matched && data.mode == ModeIndependent {
+		base, item, found := resolveDecoratedModel(data, id)
+		if !found {
+			// 独立模式不发布裸模型名，避免客户端把它误当成另一个模型。
+			return Preview{InputModel: id, Model: id, ErrorCode: "model_provider_required"}
+		}
+		logical, locked, decorated = base, item, true
+	}
+	if !matched && data.disabled[id] {
+		return Preview{InputModel: id, Model: logical, ErrorCode: "model_disabled"}
+	}
+	result := Preview{InputModel: id, Model: logical, Matched: matched, Locked: decorated}
 	var providerOrder []string
 	allowed := make(map[string]bool)
 	if matched {
@@ -143,19 +174,25 @@ func evaluate(model string, rule core.Rule, matched bool, data snapshot) Preview
 			result.ErrorCode = "unsupported_model"
 			return result
 		}
+	} else if decorated {
+		if !locked.Enabled {
+			result.ErrorCode = "provider_disabled"
+			return result
+		}
+		allowed[locked.ID] = true
 	} else {
-		providerOrder = data.preferences[model]
+		providerOrder = data.preferences[logical]
 		if len(providerOrder) > 0 {
 			result.PreferredProviderID = providerOrder[0]
 		}
 		for _, provider := range data.providers {
-			if provider.Enabled && targetSupports(data, provider.ID, "", model) {
+			if provider.Enabled && targetSupports(data, provider.ID, "", logical) {
 				allowed[provider.ID] = true
 			}
 		}
 		if len(allowed) == 0 {
 			result.ErrorCode = "unsupported_model"
-			if supportedModel(model) {
+			if supportedModel(logical) {
 				result.ErrorCode = "no_enabled_deepseek_provider"
 			}
 			return result

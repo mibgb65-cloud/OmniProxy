@@ -52,7 +52,7 @@ func TestDiscoverModelsRejectsUnsafeCatalogs(t *testing.T) {
 	cases := map[string]string{
 		"空目录":       `{"object":"list","data":[]}`,
 		"缺少 data":   `{"object":"list"}`,
-		"非法模型 ID":   `{"data":[{"id":"bad id with space","type":"chat"}]}`,
+		"非法模型 ID":   `{"data":[{"id":"bad!id","type":"chat"}]}`,
 		"只有嵌入模型":    `{"data":[{"id":"text-embedding-3-small","type":"embedding"}]}`,
 		"不是 JSON":   `not-json`,
 		"data 不是数组": `{"data":{}}`,

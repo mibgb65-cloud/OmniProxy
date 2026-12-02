@@ -5,6 +5,7 @@ import { Input } from "../../components/ui/input"
 import { DefaultModelRouteRow } from "./default-model-route-row"
 import { DefaultProviderRoutes } from "./default-provider-routes"
 import { ModelProviderViewToggle, type ModelProviderView } from "./model-provider-view-toggle"
+import { RoutingModeSelect } from "./routing-mode-select"
 import type { RoutingData } from "./use-routing"
 import type { DefaultModelRoute } from "../../services/routing"
 import { ProviderPriorityEditor } from "./provider-priority-editor"
@@ -26,6 +27,7 @@ export function DefaultModelRoutes({ data }: { data: RoutingData }) {
     setPriorityTarget(item)
   }
   const items = data.defaults.data ?? []
+  const mode = data.mode.data ?? "aggregate"
   const visible = items.filter((item) =>
     [
       item.model,
@@ -41,7 +43,12 @@ export function DefaultModelRoutes({ data }: { data: RoutingData }) {
     data.update.isPending ||
     data.toggle.isPending ||
     data.remove.isPending ||
+    data.routingMode.isPending ||
+    data.exposure.isPending ||
     data.defaults.isFetching
+  function toggleModel(model: string, enabled: boolean) {
+    data.exposure.mutate({ model, enabled })
+  }
   return (
     <Card ref={cardRef} className="min-w-0 gap-4" aria-label={t("routing.defaults.title")}>
       <CardHeader className="flex flex-wrap justify-between gap-3">
@@ -57,14 +64,30 @@ export function DefaultModelRoutes({ data }: { data: RoutingData }) {
         </div>
       </CardHeader>
       <CardContent className="min-w-0 space-y-4">
+        <RoutingModeSelect
+          mode={mode}
+          disabled={busy || !data.mode.isSuccess}
+          pending={data.routingMode.isPending}
+          onChange={(next) => data.routingMode.mutate(next)}
+        />
         {data.defaults.isPending && !data.catalog.isError ? (
           <p role="status" className="text-muted-foreground text-sm">
             {t("routing.defaults.loading")}
           </p>
         ) : null}
-        {data.defaults.isError || data.catalog.isError ? (
+        {data.defaults.isError || data.catalog.isError || data.mode.isError ? (
           <p role="alert" className="text-destructive text-sm">
             {t("routing.defaults.loadFailed")}
+          </p>
+        ) : null}
+        {data.routingMode.isError ? (
+          <p role="alert" className="text-destructive text-sm">
+            {t("routing.mode.saveFailed")}
+          </p>
+        ) : null}
+        {data.exposure.isError ? (
+          <p role="alert" className="text-destructive text-sm">
+            {t("routing.defaults.toggleFailed")}
           </p>
         ) : null}
         {data.preference.isError ? (
@@ -99,6 +122,7 @@ export function DefaultModelRoutes({ data }: { data: RoutingData }) {
                 search={search}
                 disabled={busy}
                 onSelect={(model, providerId) => data.preference.mutate({ model, providerId })}
+                onToggle={toggleModel}
                 onConfigurePriority={configurePriority}
               />
             ) : (
@@ -114,6 +138,7 @@ export function DefaultModelRoutes({ data }: { data: RoutingData }) {
                     onSelect={(providerId) =>
                       data.preference.mutate({ model: item.model, providerId })
                     }
+                    onToggle={(enabled) => toggleModel(item.model, enabled)}
                     onConfigurePriority={() => configurePriority(item)}
                   />
                 ))}

@@ -108,5 +108,7 @@ export const routingZh = {
   "routing.error.no_enabled_account": "目标提供商没有启用账号",
   "routing.error.no_enabled_deepseek_provider": "没有已启用的 DeepSeek 提供商",
   "routing.error.configuration_unavailable": "无法解析当前配置",
+  "routing.error.model_disabled": "此模型已在模型路由中关闭",
+  "routing.error.model_provider_required": "独立路由模式需要带服务商名的模型 ID",
   "routing.error.limit": "规则数量已达到上限。",
 } as const

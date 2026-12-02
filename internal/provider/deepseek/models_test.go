@@ -15,7 +15,7 @@ func TestOfficialCatalogValidation(t *testing.T) {
 	for _, tc := range []struct {
 		body  string
 		valid bool
-	}{{`{"data":[{"id":"deepseek-chat"},{"id":"deepseek-reasoner"}]}`, true}, {`{"data":[{"id":"invalid model"}]}`, false}, {`{"data":null}`, false}, {`{"data":[{"id":"deepseek-chat"},{"id":"deepseek-chat"}]}`, true}} {
+	}{{`{"data":[{"id":"deepseek-chat"},{"id":"deepseek-reasoner"}]}`, true}, {`{"data":[{"id":"invalid!model"}]}`, false}, {`{"data":null}`, false}, {`{"data":[{"id":"deepseek-chat"},{"id":"deepseek-chat"}]}`, true}} {
 		client := New(modelsTransport(func(r *http.Request) (*http.Response, error) {
 			if r.URL.String() != DefaultBaseURL+"/models" || r.Header.Get("Authorization") != "Bearer test-only-key" {
 				t.Error("wrong official request")

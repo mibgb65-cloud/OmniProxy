@@ -29,7 +29,7 @@ func TestAccountModelsUseOfficialPickerAndMarkGatewaySupport(t *testing.T) {
 }
 
 func TestAccountModelsRejectUnknownPickerStructure(t *testing.T) {
-	for _, body := range []string{`{"models":{"gemini-test":{}}}`, `{"models":{},"agentModelSorts":[{"groups":[{"modelIds":["missing"]}]}]}`, `{"models":null,"agentModelSorts":[]}`, `{"models":{"bad model":{}},"agentModelSorts":[{"groups":[{"modelIds":["bad model"]}]}]}`} {
+	for _, body := range []string{`{"models":{"gemini-test":{}}}`, `{"models":{},"agentModelSorts":[{"groups":[{"modelIds":["missing"]}]}]}`, `{"models":null,"agentModelSorts":[]}`, `{"models":{"bad!model":{}},"agentModelSorts":[{"groups":[{"modelIds":["bad!model"]}]}]}`} {
 		client := New(transportFunc(func(*http.Request) (*http.Response, error) { return reply(200, body), nil }))
 		if _, err := client.AccountModels(context.Background(), testCredentials()); err == nil {
 			t.Fatal("invalid picker accepted")

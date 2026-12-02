@@ -734,6 +734,13 @@ export function RequestsRead(query: activity$0.RequestQuery): $CancellablePromis
 }
 
 /**
+ * RoutingMode 返回全局路由模式：aggregate 聚合同名模型，independent 按服务商拆开。
+ */
+export function RoutingMode(): $CancellablePromise<string> {
+    return $Call.ByID(478646654);
+}
+
+/**
  * RuntimeInfo returns the current application runtime information.
  */
 export function RuntimeInfo(): $CancellablePromise<$models.RuntimeInfo> {
@@ -878,6 +885,13 @@ export function SetMiMoPreferredBillingMode(mode: string): $CancellablePromise<r
 }
 
 /**
+ * SetModelEnabled 关闭或重新开启一个客户端可见模型，并刷新受管客户端目录。
+ */
+export function SetModelEnabled(model: string, enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(1319413881, model, enabled);
+}
+
+/**
  * SetModelPreferredProvider 将服务商移到首位并保留后续优先级，空值恢复自动选择。
  */
 export function SetModelPreferredProvider(model: string, providerID: string): $CancellablePromise<void> {
@@ -924,6 +938,13 @@ export function SetRiverAccountRotationMode(mode: string): $CancellablePromise<g
  */
 export function SetRouteEnabled(id: string, enabled: boolean): $CancellablePromise<routing$1.Rule> {
     return $Call.ByID(3920308617, id, enabled);
+}
+
+/**
+ * SetRoutingMode 保存全局路由模式；切换后立即刷新受管客户端目录。
+ */
+export function SetRoutingMode(mode: string): $CancellablePromise<string> {
+    return $Call.ByID(796221820, mode);
 }
 
 /**

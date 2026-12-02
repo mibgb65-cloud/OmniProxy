@@ -32,7 +32,7 @@ func TestModelContextWindowsUsesAuthenticatedFixedEndpoint(t *testing.T) {
 func TestModelContextCatalogRejectsInvalidAndAmbiguousCapacities(t *testing.T) {
 	for _, body := range []string{
 		`{`, `{}`, `{"models":null}`, `{"models":[]}`,
-		`{"models":[{"slug":"bad id","context_window":1000}]}`,
+		`{"models":[{"slug":"bad!id","context_window":1000}]}`,
 		`{"models":[{"slug":"qa","context_window":0}]}`,
 		`{"models":[{"slug":"qa","context_window":-1}]}`,
 		`{"models":[{"slug":"qa","context_window":10000001}]}`,

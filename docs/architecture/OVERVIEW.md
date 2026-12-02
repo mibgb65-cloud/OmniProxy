@@ -1,5 +1,15 @@
 # Architecture Overview
 
+## 路由模式与客户端可见模型（2026-12-02）
+
+迁移 057 增加全局路由模式（`routing_settings`）与模型开关（`model_exposure`，只记录被关闭的
+客户端可见模型 ID）。`application/routing` 以「客户端可见模型 ID」为唯一身份：聚合模式仍是
+逻辑模型 ID，独立模式是 `模型(服务商名)`；`published.go` 负责生成、清洗与后缀解析，
+`evaluate` 在解析后固定服务商并处理 `model_disabled`／`model_provider_required`。
+`/v1/models`、受管客户端目录与网关共用同一集合，因此开关同时影响发布与调用。
+模型名边界：`core/routing.ValidModel` 放宽到允许空格、半角括号与非 ASCII 字母数字（仍 128 字节）。
+见 ADR-031 与 `docs/product/ROUTING.md`。
+
 ## Antigravity CLI 多账号池（2026-12-01）
 
 `agentinstall` 为 Windows 的交互 `agy` 子进程注入官方网关环境变量和会话覆盖参数；
