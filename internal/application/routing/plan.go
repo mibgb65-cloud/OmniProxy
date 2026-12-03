@@ -48,6 +48,11 @@ func resolvePlan(model string, rules []core.Rule, data snapshot) Plan {
 	logical := model
 	if matched {
 		logical = rule.Model
+	} else if base, _, found := resolveDecoratedModel(data, model); found {
+		// 独立模式的客户端可见 ID 带服务商名，账号目录里保存的是装饰前的型号名。
+		// 用装饰 ID 判同池资格会让除首选外的账号全部落选，平衡轮换因此退化成
+		// 「永远用第一个账号」；与 evaluate 内部的判定口径保持一致。
+		logical = base
 	}
 	var selected account.Item
 	for _, a := range data.accounts {

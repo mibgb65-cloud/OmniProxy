@@ -24,6 +24,33 @@ func (s balanceSubscription) QuotaBalanceWeight(id, version string, now time.Tim
 	return weight, ok
 }
 
+// 独立模式下客户端可见 ID 带服务商名；平衡切换必须仍能在同池账号间分摊，
+// 而不是因为「装饰名不在账号目录里」把候选缩成一个账号。
+func TestBalancedRotationDistributesDecoratedModelsInIndependentMode(t *testing.T) {
+	s, db, _, _ := subscriptionQuotaFixture(t)
+	settings := NewCodexSettingsService(db)
+	s.SetAccountRotationMode(settings.AccountRotationMode)
+	var seen []string
+	s.chatgpt = chatgpt.New(roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		seen = append(seen, strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer placeholder-subscription-"))
+		return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(missingTypeStream))}, nil
+	}))
+	if _, err := db.Exec(`UPDATE routing_settings SET mode='independent' WHERE id=1`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := settings.SetAccountRotationMode(context.Background(), "balanced"); err != nil {
+		t.Fatal(err)
+	}
+	for range 4 {
+		if ok, _, raw := requestQuotaGateway(t, s, "http", "gpt-test(OpenAI)"); !ok {
+			t.Fatalf("request failed: %s", raw)
+		}
+	}
+	if strings.Join(seen, ",") != "a,b,a,b" {
+		t.Fatalf("balanced mode did not distribute decorated requests: %v", seen)
+	}
+}
+
 func TestAccountRotationChangesActualHTTPAndWebSocketRequests(t *testing.T) {
 	for _, transport := range []string{"http", "websocket"} {
 		t.Run(transport, func(t *testing.T) {
