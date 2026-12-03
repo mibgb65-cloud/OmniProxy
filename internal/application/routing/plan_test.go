@@ -2,6 +2,7 @@ package routing
 
 import (
 	"context"
+	"fmt"
 	"omniproxy/internal/application/account"
 	"omniproxy/internal/application/provider"
 	"omniproxy/internal/provider/mimo"
@@ -33,46 +34,74 @@ func TestCandidatePlanPreservesFixedAndConfigurationBoundaries(t *testing.T) {
 	}
 }
 
+// 独立模式给所有服务商的模型都加上服务商名。装饰 ID 必须还原成裸型号后再判同池资格，
+// 否则除首选外的账号全部落选：平衡轮换与同池故障切换会一起失效。
 func TestIndependentModeKeepsEverySamePoolCandidate(t *testing.T) {
-	_, db := fixture(t)
-	ctx := context.Background()
-	// 同一个服务商的两个订阅账号都有目录记录时，装饰 ID 也必须解析出两个候选：
-	// 用装饰 ID 判同池资格会让平衡轮换退化成永远用第一个账号。
-	if _, err := db.Exec(`UPDATE accounts SET provider_id='builtin_openai',auth_method='subscription_login',auth_state='authenticated',auth_email=id||'@example.invalid',auth_account_id=id WHERE id IN ('acct_old','acct_other');
-		INSERT INTO account_models(account_id,model,name,fetched_at,account_version) SELECT id,'gpt-test','GPT','2026-01-01T00:00:00Z',version FROM account_catalog_versions WHERE id IN ('acct_old','acct_other')`); err != nil {
-		t.Fatal(err)
-	}
-	providers, err := provider.NewService(db).List(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	label := ""
-	for _, item := range providers {
-		if item.ID == "builtin_openai" {
-			label = providerLabel(item.Name, item.ID)
-		}
-	}
-	if label == "" {
-		t.Fatal("openai provider missing")
-	}
-	s := New(db, provider.NewService(db), account.NewService(db, unreadStore{}))
-	if _, err := s.SetMode(ctx, string(ModeIndependent)); err != nil {
-		t.Fatal(err)
-	}
-	plan, err := s.ResolvePlan(ctx, "gpt-test("+label+")")
-	if err != nil || !plan.Decision.Routable || plan.Decision.Model != "gpt-test" || len(plan.Candidates) != 2 {
-		t.Fatalf("decorated plan: %+v %v", plan, err)
-	}
-	if plan.Candidates[0].AccountID == plan.Candidates[1].AccountID {
-		t.Fatalf("duplicate candidate: %+v", plan.Candidates)
-	}
-	// 聚合模式下同一个模型同样应保留这两个候选。
-	if _, err := s.SetMode(ctx, string(ModeAggregate)); err != nil {
-		t.Fatal(err)
-	}
-	plan, err = s.ResolvePlan(ctx, "gpt-test")
-	if err != nil || len(plan.Candidates) != 2 {
-		t.Fatalf("aggregate plan: %+v %v", plan, err)
+	for _, testCase := range []struct {
+		name     string
+		provider string
+		accounts string
+		patch    string
+		model    string
+		decorate string
+	}{
+		{name: "openai subscription", provider: "builtin_openai", accounts: "'acct_old','acct_other'",
+			patch: `auth_method='subscription_login',auth_state='authenticated',auth_email=id||'@example.invalid',auth_account_id=id`,
+			model: "gpt-test", decorate: "gpt-test"},
+		{name: "google subscription", provider: "builtin_google", accounts: "'acct_old','acct_other'",
+			patch: `auth_method='subscription_login',auth_state='authenticated',auth_email=id||'@example.invalid',auth_account_id=id`,
+			model: "gemini-test", decorate: "gemini-test"},
+		{name: "river api key", provider: "builtin_river", accounts: "'acct_old','acct_other'",
+			patch: `auth_method='api_key'`,
+			model: "deepseek-ai/DeepSeek-V4.1-Flash-1017", decorate: "DeepSeek-V4.1-Flash-1017"},
+		{name: "howtofix api key", provider: "builtin_howtofix", accounts: "'acct_old','acct_other'",
+			patch: `auth_method='api_key'`,
+			model: "grok-4.5", decorate: "grok-4.5"},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			_, db := fixture(t)
+			ctx := context.Background()
+			statement := fmt.Sprintf(`UPDATE accounts SET provider_id='%s',%s WHERE id IN (%s);
+				INSERT INTO account_models(account_id,model,name,fetched_at,account_version)
+				SELECT id,'%s','Model','2026-01-01T00:00:00Z',version FROM account_catalog_versions WHERE id IN (%s)`,
+				testCase.provider, testCase.patch, testCase.accounts, testCase.model, testCase.accounts)
+			if _, err := db.Exec(statement); err != nil {
+				t.Fatal(err)
+			}
+			providers, err := provider.NewService(db).List(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			label := ""
+			for _, item := range providers {
+				if item.ID == testCase.provider {
+					label = providerLabel(item.Name, item.ID)
+				}
+			}
+			if label == "" {
+				t.Fatalf("%s missing", testCase.provider)
+			}
+			s := New(db, provider.NewService(db), account.NewService(db, unreadStore{}))
+			if _, err := s.SetMode(ctx, string(ModeIndependent)); err != nil {
+				t.Fatal(err)
+			}
+
+			plan, err := s.ResolvePlan(ctx, testCase.decorate+"("+label+")")
+			if err != nil || !plan.Decision.Routable || len(plan.Candidates) != 2 {
+				t.Fatalf("decorated plan: %+v %v", plan, err)
+			}
+			if plan.Candidates[0].AccountID == plan.Candidates[1].AccountID {
+				t.Fatalf("duplicate candidate: %+v", plan.Candidates)
+			}
+			// 聚合模式下同一个模型同样应保留这两个候选。
+			if _, err := s.SetMode(ctx, string(ModeAggregate)); err != nil {
+				t.Fatal(err)
+			}
+			plan, err = s.ResolvePlan(ctx, testCase.decorate)
+			if err != nil || len(plan.Candidates) != 2 {
+				t.Fatalf("aggregate plan: %+v %v", plan, err)
+			}
+		})
 	}
 }
 

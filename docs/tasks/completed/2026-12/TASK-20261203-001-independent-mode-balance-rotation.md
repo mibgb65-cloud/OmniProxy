@@ -113,9 +113,9 @@ In Progress
 - `internal/application/routing/plan.go`：`resolvePlan` 计算同池候选前先用
   `resolveDecoratedModel` 还原装饰前的逻辑型号，`eligible` 与
   `uncataloguedSubscriptionBackup` 都按它判定。独立模式下装饰 ID 也能得到完整同池候选。
-- `internal/application/routing/plan_test.go`：新增
-  `TestIndependentModeKeepsEverySamePoolCandidate`，独立模式装饰 ID 与聚合模式裸 ID
-  都必须返回两个同池候选。
+- `internal/application/routing/plan_test.go`：新增表驱动用例
+  `TestIndependentModeKeepsEverySamePoolCandidate`，覆盖 OpenAI 订阅、Google 订阅、
+  River 按量、HowToFix 按量四种服务商；两种模式下都必须返回两个同池候选。
 - `internal/application/gateway/account_rotation_test.go`：新增
   `TestBalancedRotationDistributesDecoratedModelsInIndependentMode`，独立模式 + 平衡切换下
   四次真实 HTTP 请求按 `a,b,a,b` 分摊（修复前是 `a,a,a,a`）。
@@ -128,6 +128,34 @@ In Progress
   分支用了装饰 ID，两者口径不一致才出现「首选能解析、备用全部落选」。
 - 修复只影响候选集合，不改顺序、权重、冷却与固定账号语义；装饰 ID 解析失败时仍是
   单候选，不会凭空扩大候选池。
+
+## 跨服务商复核（2026-12-03）
+
+用同一份真库副本按「每个已发布模型 → 同池候选数」逐服务商统计，修复前后对比：
+
+| 服务商 | 启用账号 | 已发布模型 | 修复前候选=1 | 修复后候选=1 |
+| --- | --- | --- | --- | --- |
+| `builtin_google` | 5 | 24 | **24（全部）** | 0 |
+| `builtin_howtofix` | 4 | 10 | **10（全部）** | 0 |
+| `builtin_openai` | 3 | 7 | **7（全部）** | 0 |
+| `builtin_river` | 7 | 2 | **2（全部）** | 0 |
+| `builtin_workbuddy_ai` | 2 | 24 | **24（全部）** | 0 |
+| `builtin_deepseek` | 1 | 2 | 2 | 2（本来就只有一个账号） |
+| `builtin_dumate` | 1 | 2 | 2 | 2（同上） |
+| `builtin_workbuddy` | 1 | 23 | 23 | 23（同上） |
+
+对照聚合模式：只有单账号服务商出现候选 1，多账号服务商全为完整候选。也就是说缺陷
+与「独立模式」绑定，凡是有装饰 ID 的模型都受影响，不止 Codex。
+
+同时确认没有受到影响的路径：
+
+- Antigravity 桌面端与 CLI 用单服务商作用域目录（`ResolveAntigravity`／`ResolveAntigravityCLI`），
+  发布的就是原始型号，本来没有装饰；记录里 Google 每天 5 个账号都在用，与这一点吻合。
+- 三个轮换实现（`rotateGoogleAccounts`、`rotateRiverAccounts`、Codex 分支）都只消费
+  `plan.Candidates` 并用改写后的上游型号查冷却／额度，候选恢复后它们无需改动。
+- 顺带复核了「按模型固定档位」（`model_effort_pins`）：写入键是客户端可见 ID，
+  `routing.go` 除按上游型号查一次外，还会用 `selection`（目录里的可见 ID）回退查询，
+  独立模式下仍能命中；本机 `model_effort_pins` 为空，没有可复放的数据。
 
 ---
 
@@ -157,9 +185,11 @@ EXIT=0
 
 - 日志 `.gotmp/verify-20261203-001.log`：格式检查、`go vet`、`staticcheck`、ESLint、类型检查、
   Go 全量、Vitest `165 passed (165)` / `1015 passed (1015)`、Windows 生产构建全部通过。
-- 反向验证：还原 `plan.go` 后两个新测试分别报 `candidates=1` 与 `[a a a a]`；恢复修复后通过。
-- 真库副本（`VACUUM INTO` 的只读副本，副本已删除）复算：
-  `independent gpt-6.2-sol(OpenAI) → candidates=3`，`aggregate gpt-6.2-sol → candidates=3`。
+- 反向验证：还原 `plan.go` 后，四个服务商子用例与网关层用例全部失败
+  （`candidates=1`／`[a a a a]`）；恢复修复后全部通过。
+- 真库副本（`VACUUM INTO` 的只读副本，用后删除）复算：
+  `independent gpt-6.2-sol(OpenAI) → candidates=3`，`aggregate gpt-6.2-sol → candidates=3`；
+  逐服务商审计见「Technical Notes → 跨服务商复核」。
 
 ---
 
@@ -174,9 +204,12 @@ EXIT=0
 # Deviations
 
 - 原计划只加网关层用例；实际补了路由层用例，因为缺陷就在 `resolvePlan`，网关用例只能从
-  行为上间接证明。
+  行为上间接证明。表驱动扩展到 OpenAI／Google／River／HowToFix 四种服务商，因为复核发现
+  缺陷与模型是否被装饰有关，而与服务商种类无关。
 - 未追查 2026-12-02 11:00 之前的历史分布：那次偏移发生在独立模式上线（beta.5）之前，
   现存记录不足以证明当时的冷却状态，不写入结论。
+- 复核发现 `builtin_deepseek`、`builtin_dumate`、`builtin_workbuddy` 本来各只有一个启用账号，
+  候选 1 是正确结果，不是缺陷；未为它们加多账号用例。
 
 ---
 
