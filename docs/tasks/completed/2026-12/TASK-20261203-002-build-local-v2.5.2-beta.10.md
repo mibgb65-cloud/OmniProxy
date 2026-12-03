@@ -127,7 +127,11 @@ EXIT=0
 
 ## Commit
 
-见对应构建提交与归档提交。
+```text
+5d91fb51 fix(routing): keep same-pool candidates for decorated model ids
+d39f9f59 chore(release): prepare v2.5.2-beta.10 local production build
+57d0b04d chore(release): build v2.5.2-beta.10 local production installer
+```
 
 ---
 

@@ -2,9 +2,9 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
-本地构建：[TASK-20261203-002](../tasks/active/TASK-20261203-002-build-local-v2.5.2-beta.10.md) 已交付 `v2.5.2-beta.10` Windows amd64 生产安装包，内容为独立路由模式平衡切换修复与 Antigravity CLI 用量并入常规记录（迁移 `058`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `407b6041be0dc134d983a9a31a414e3b93ed3946d6f3cb58c7c32b6c43d3877c`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `d39f9f59`。
+本地构建：[TASK-20261203-002](../tasks/completed/2026-12/TASK-20261203-002-build-local-v2.5.2-beta.10.md) 已交付 `v2.5.2-beta.10` Windows amd64 生产安装包，内容为独立路由模式平衡切换修复与 Antigravity CLI 用量并入常规记录（迁移 `058`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `407b6041be0dc134d983a9a31a414e3b93ed3946d6f3cb58c7c32b6c43d3877c`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `d39f9f59`。
 
-已完成：[TASK-20261203-001](../tasks/active/TASK-20261203-001-independent-mode-balance-rotation.md) 修复模型独立路由模式下「平衡切换」失效：`resolvePlan` 把带服务商名的装饰 ID 当成逻辑型号去判同池资格，导致候选只剩首选账号，平衡退化成永远用第一个账号。真库副本复现为独立模式 `candidates=1`、聚合模式 `3`；修复后两种模式都是 `3`。实现提交 `5d91fb51`。
+已完成：[TASK-20261203-001](../tasks/completed/2026-12/TASK-20261203-001-independent-mode-balance-rotation.md) 修复模型独立路由模式下「平衡切换」失效：`resolvePlan` 把带服务商名的装饰 ID 当成逻辑型号去判同池资格，导致候选只剩首选账号，平衡退化成永远用第一个账号。真库副本复现为独立模式 `candidates=1`、聚合模式 `3`；修复后两种模式都是 `3`。实现提交 `5d91fb51`。
 
 本地构建：[TASK-20261202-012](../tasks/completed/2026-12/TASK-20261202-012-build-local-v2.5.2-beta.9.md) 已交付 `v2.5.2-beta.9` Windows amd64 生产安装包，内容为 Antigravity CLI 用量并入常规记录（迁移 `058` 删除 `usage_client_totals`）。完整质量门、NSIS、Windows 版本资源与 SHA256 复验通过（SHA256 `eda8d0715865c9ccb8092d03b3b30e02f4d667079cce3dcb70cf6aa2c7a8e10e`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `4b5b366a`。
 
