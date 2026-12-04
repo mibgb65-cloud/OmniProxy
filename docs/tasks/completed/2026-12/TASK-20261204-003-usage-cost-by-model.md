@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Completed
 
 ## Created
 
@@ -196,7 +196,9 @@ build                    PASS（windows:build:native）
 
 ## Commit
 
-待完成。
+```text
+2cf02e2d feat(activity): 用量页按模型显示成本估算
+```
 
 ---
 
@@ -210,4 +212,3 @@ build                    PASS（windows:build:native）
 # Completed
 
 2026-12-04 20:52（Asia/Singapore）
-
