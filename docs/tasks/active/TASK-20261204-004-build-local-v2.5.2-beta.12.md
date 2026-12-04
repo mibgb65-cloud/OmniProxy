@@ -71,30 +71,84 @@ In Progress
 
 - 已创建任务记录。
 - 2026-12-04 20:58 应用与前端版本同步为 `2.5.2-beta.12`，新增 Beta.12 发布说明并更新 `v2.5.2` 草稿。
+- 2026-12-04 21:08 `scripts/build-release.ps1` 一次通过：完整质量门、NSIS 打包、Windows 版本资源
+  与发布资产校验；安装包 21,762,500 字节，SHA256 `8f044a22…`。
 
 ---
 
 # Implementation Result
 
-待完成。
+## Changes
+
+- 应用与前端版本同步为 `2.5.2-beta.12`；Windows 数字资源 `2.5.2.0`、NSIS 基础版本 `2.5.2`。
+- 新增双语发布说明 `docs/releases/v2.5.2-beta.12.md`，并把用量页模型成本列补进
+  `docs/releases/v2.5.2.md` 正式版草稿。
+- 运行 `scripts/build-release.ps1` 完成完整质量门、Windows 生产编译、NSIS 打包、
+  应用与安装器版本资源校验、发布资产校验。
+- 本地 Windows amd64 生产安装包：
+  `release-assets/v2.5.2-beta.12/OmniProxy-Setup-v2.5.2-beta.12-windows-amd64.exe`
+  （21,762,500 字节），附同名 `.sha256`。安装器未签名（`NotSigned`）。
+- SHA256：`8f044a228ffacb3befd420077ed1ac6ba031f179235df7de147fd08b5ea500ee`（独立复算一致）。
+- 包含 `2cf02e2d`（用量页按模型显示成本估算）与 `9bef2861`（任务记录归档）；
+  Beta.11 的发布商官方价重做（`3175c737`）也包含在本版中。
+- 迁移版本 `058`（无新增迁移）。
+
+## Local Upgrade
+
+1. 从托盘完全退出旧版并备份当前数据目录，覆盖安装到原程序目录并保留数据位置。
+2. 「关于」确认 `2.5.2-beta.11` → `2.5.2-beta.12`；没有新的数据库迁移。
+3. 打开用量页滚动到「按提供商与模型」，确认新增的「成本」列有估算值；
+   无官方价型号显示 `—`，标题下方说明解释估算口径。
 
 ---
 
 # Verification
 
-待完成。
+## Tests
+
+- [x] Unit Tests：Go 全量（`task verify` 内）
+- [x] Integration Tests：用量成本估算、tokenprice、activity 全量
+- [x] Frontend Tests：Vitest 165 文件 / 1015 项
+- [ ] E2E Tests：N/A（安装与真实数据目视由用户本机进行）
+
+## Quality Checks
+
+- [x] Format
+- [x] Lint
+- [x] Type Check
+- [x] Test
+- [x] Build
+- [x] Verify
+
+## Verification Result
+
+```text
+pwsh -File scripts/build-release.ps1 -Version v2.5.2-beta.12 -OutputDirectory release-assets/v2.5.2-beta.12
+BUILD_EXIT=0
+```
+
+- 日志 `.gotmp/release-v2.5.2-beta.12.log`：格式检查、`go vet`、`staticcheck`、ESLint（0 error，
+  2 个既有 react-refresh warning）、类型检查、Go 全量、Vitest `165 passed (165)` /
+  `1015 passed (1015)`、Windows 生产编译、NSIS 打包、Windows 版本资源校验、发布资产校验。
+- 独立复算安装包 SHA256 与 `.sha256` 一致；`Get-AuthenticodeSignature` 为 `NotSigned`；
+  重新运行版本资源与发布资产校验脚本均通过。
+- 未运行安装器或应用，未打标签、推送或公开发布。
 
 ---
 
 # Documentation
 
-待完成。
+- [x] `docs/releases/v2.5.2-beta.12.md`
+- [x] `docs/releases/v2.5.2.md`
+- [x] `docs/plans/CURRENT.md`
 
 ---
 
 # Deviations
 
-待完成。
+- `scripts/set-release-version.ps1` 重写 `build/windows/info.json` 时产生 CRLF，提交前已改回 LF。
+- 构建过程顺带重写了 `build/darwin/icons.icns` 与 `build/windows/icon.ico`，与本次变更无关，
+  已还原为仓库版本。
 
 ---
 
@@ -108,10 +162,10 @@ In Progress
 
 # Result
 
-待完成。
+本地 Beta.12 安装包已交付，等待用户覆盖更新后查看用量页每个模型的成本估算。
 
 ---
 
 # Completed
 
-待完成。
+2026-12-04 21:10（Asia/Singapore）
