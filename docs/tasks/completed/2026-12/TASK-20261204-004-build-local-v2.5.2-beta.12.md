@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Completed
 
 ## Created
 
@@ -156,7 +156,10 @@ BUILD_EXIT=0
 
 ## Commit
 
-待完成。
+```text
+4b8d148b chore(release): prepare v2.5.2-beta.12 local production build
+04452809 chore(release): build v2.5.2-beta.12 local production installer
+```
 
 ---
 
