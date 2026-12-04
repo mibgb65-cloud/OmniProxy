@@ -16,7 +16,7 @@ import (
 // 少量未知只让金额偏低，仍比整窗不显示有用；超过上限时偏差无法解释，宁可显示 —。
 const quotaEstimateUnknownShareLimit = 0.2
 
-// QuotaEstimate 按旧版公式推算当前窗口，仅基于保留的本机代理样本和基础参考价。
+// QuotaEstimate 按旧版公式推算当前窗口，仅基于保留的本机代理样本和发布商官方参考价。
 type QuotaEstimate struct {
 	FetchedAt string               `json:"fetchedAt"`
 	FiveHour  *QuotaWindowEstimate `json:"fiveHour,omitempty"`

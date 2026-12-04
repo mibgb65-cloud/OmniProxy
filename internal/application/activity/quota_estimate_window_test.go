@@ -23,7 +23,7 @@ func TestQuotaEstimateWeeklyRetainsFullWindowAcrossFiveHourReset(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if before.FiveHour.Requests != 1 || before.Weekly.Requests != 4 || !closeEnough(before.Weekly.Total, 60) || !closeEnough(before.Weekly.Remaining, 48) {
+	if before.FiveHour.Requests != 1 || before.Weekly.Requests != 4 || !closeEnough(before.Weekly.Total, 110) || !closeEnough(before.Weekly.Remaining, 88) {
 		t.Fatal("weekly window omitted old 5h periods or included expired usage", before)
 	}
 	// 5h 自然重置进入新窗口，周快照不变，不能丢弃上一 5h 周期的消费。

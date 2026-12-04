@@ -99,7 +99,7 @@ export const activityEn = {
   "activity.cachedHint":
     "Share of input tokens served from the upstream prompt cache. Input already includes cached tokens, so they are not counted twice.",
   "activity.costHint":
-    "Estimated USD cost from base reference prices, not a bill. Unknown cache details show a range; incomplete usage or unpriced models show —.",
+    "Estimated USD cost from the model publisher's official API list prices (long context uses the publisher's tier), not a bill. Unknown cache details show a range; incomplete usage or models without a confirmed official price show —.",
   "activity.speedHint":
     "Output tokens ÷ generation time. Streamed requests exclude the first-token wait; the value is rounded and approximate.",
   "activity.firstTokenHint":

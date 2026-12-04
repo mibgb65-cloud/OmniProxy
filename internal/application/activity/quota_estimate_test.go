@@ -43,10 +43,10 @@ func TestQuotaEstimateUsesActualModelsCacheAndSeparateWindows(t *testing.T) {
 	// 当前周窗口之外的累计用量不能成为回退样本。
 	estimateEvent(t, s, 3, now.Add(-8*24*time.Hour), "gpt-6-astra", &cached)
 	got, err := s.EstimateQuota(context.Background(), item, quota, now)
-	if err != nil || got.FiveHour.Status != "ready" || !closeEnough(got.FiveHour.UsedMin, 1.48) || !closeEnough(got.FiveHour.Total, 14.8) || !closeEnough(got.FiveHour.Remaining, 13.32) {
+	if err != nil || got.FiveHour.Status != "ready" || !closeEnough(got.FiveHour.UsedMin, 2.46) || !closeEnough(got.FiveHour.Total, 24.6) || !closeEnough(got.FiveHour.Remaining, 22.14) {
 		t.Fatal("5h cost or legacy scaling incorrect", got, err)
 	}
-	if got.Weekly.Requests != 2 || !closeEnough(got.Weekly.UsedMax, 3.37) || !closeEnough(got.Weekly.TotalMax, 16.85) {
+	if got.Weekly.Requests != 2 || !closeEnough(got.Weekly.UsedMax, 4.35) || !closeEnough(got.Weekly.TotalMax, 21.75) {
 		t.Fatal("actual model price or window isolation lost", got.Weekly)
 	}
 	other := item
@@ -67,10 +67,10 @@ func TestQuotaEstimateHistoricalUnknownCacheUsesUndiscountedPoint(t *testing.T) 
 	s, item, quota, now := estimateFixture(t)
 	estimateEvent(t, s, 1, now.Add(-time.Hour), "gpt-6.1-sol", nil)
 	got, err := s.EstimateQuota(context.Background(), item, quota, now)
-	if err != nil || !closeEnough(got.Weekly.TotalMin, 5.5) || !closeEnough(got.Weekly.TotalMax, 15) {
+	if err != nil || !closeEnough(got.Weekly.TotalMin, 8.5) || !closeEnough(got.Weekly.TotalMax, 27.5) {
 		t.Fatal("legacy bounds changed", got, err)
 	}
-	if !closeEnough(got.Weekly.Total, 15) || !closeEnough(got.Weekly.Remaining, 12) {
+	if !closeEnough(got.Weekly.Total, 27.5) || !closeEnough(got.Weekly.Remaining, 22) {
 		t.Fatal("point estimate invented a historical cache discount", got.Weekly)
 	}
 }
@@ -141,8 +141,8 @@ func TestQuotaEstimateToleratesFewUnknownUsageRecords(t *testing.T) {
 		if err != nil || got.Weekly.Status != "ready" || got.Weekly.Requests != 6 {
 			t.Fatal("少量未知用量否决了整窗", got.Weekly, err)
 		}
-		// 5 条已知样本各 3 USD 等值，已用 20% → 75；未知记录不能污染已知样本合计。
-		if !closeEnough(got.Weekly.UsedMax, 15) || !closeEnough(got.Weekly.Total, 75) {
+		// 5 条已知样本各 5.5 USD 等值（>272K 输入按官方长上下文档），已用 20% → 75；未知记录不能污染已知样本合计。
+		if !closeEnough(got.Weekly.UsedMax, 27.5) || !closeEnough(got.Weekly.Total, 137.5) {
 			t.Fatal("unknown record leaked into the estimate", got.Weekly)
 		}
 	})
@@ -179,7 +179,7 @@ func TestQuotaEstimateFiveHourEarlyResetPreservesFullWeeklyUsage(t *testing.T) {
 	if !got.FiveHour.ResetAdjusted || got.FiveHour.Requests != 1 {
 		t.Fatal("5h early-reset protection lost", got.FiveHour)
 	}
-	if got.Weekly.ResetAdjusted || got.Weekly.Requests != 2 || !closeEnough(got.Weekly.Total, 30) || !closeEnough(got.Weekly.Remaining, 24) {
+	if got.Weekly.ResetAdjusted || got.Weekly.Requests != 2 || !closeEnough(got.Weekly.Total, 55) || !closeEnough(got.Weekly.Remaining, 44) {
 		t.Fatal("legacy reset baseline truncated weekly usage", got.Weekly)
 	}
 }

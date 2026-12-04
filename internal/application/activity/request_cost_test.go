@@ -35,7 +35,7 @@ func TestRequestCostAndCachedInput(t *testing.T) {
 	if err != nil || !item.CachedInputKnown || item.CachedInputTokens != "400000" {
 		t.Fatal("cached input lost", item, err)
 	}
-	if !item.CostKnown || math.Abs(item.CostMin-0.114) > 1e-9 || math.Abs(item.CostMax-0.114) > 1e-9 {
+	if !item.CostKnown || math.Abs(item.CostMin-0.203) > 1e-9 || math.Abs(item.CostMax-0.203) > 1e-9 {
 		t.Fatal("known-cache cost", item.CostMin, item.CostMax)
 	}
 
@@ -44,7 +44,7 @@ func TestRequestCostAndCachedInput(t *testing.T) {
 		t.Fatal("unknown cache reported as a value")
 	}
 	// 缓存未知时按未命中和全部命中给出上下界，区间不能折叠成单值。
-	if !item.CostKnown || math.Abs(item.CostMin-0.06) > 1e-9 || math.Abs(item.CostMax-0.15) > 1e-9 {
+	if !item.CostKnown || math.Abs(item.CostMin-0.095) > 1e-9 || math.Abs(item.CostMax-0.275) > 1e-9 {
 		t.Fatal("unknown-cache range", item.CostMin, item.CostMax)
 	}
 
@@ -80,7 +80,7 @@ func TestRequestCachedInputZeroStaysKnown(t *testing.T) {
 	if err != nil || !item.CachedInputKnown || item.CachedInputTokens != "0" {
 		t.Fatal("reported zero treated as unknown", item, err)
 	}
-	if !item.CostKnown || math.Abs(item.CostMin-0.15) > 1e-9 || math.Abs(item.CostMax-0.15) > 1e-9 {
+	if !item.CostKnown || math.Abs(item.CostMin-0.275) > 1e-9 || math.Abs(item.CostMax-0.275) > 1e-9 {
 		t.Fatal("zero-cache cost", item.CostMin, item.CostMax)
 	}
 }

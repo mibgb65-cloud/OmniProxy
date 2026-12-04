@@ -173,7 +173,7 @@ export interface ProviderModel {
 }
 
 /**
- * QuotaEstimate 按旧版公式推算当前窗口，仅基于保留的本机代理样本和基础参考价。
+ * QuotaEstimate 按旧版公式推算当前窗口，仅基于保留的本机代理样本和发布商官方参考价。
  */
 export interface QuotaEstimate {
     "fetchedAt": string;
@@ -309,7 +309,7 @@ export interface RequestItem {
     "cachedInputKnown": boolean;
 
     /**
-     * CostMin／CostMax 是按基础参考价估算的美元成本，区间仅在缓存明细未知时出现。
+     * CostMin／CostMax 是按模型发布商官方 API 标价估算的美元成本，区间仅在缓存明细未知时出现。
      */
     "costMin": number;
     "costMax": number;
