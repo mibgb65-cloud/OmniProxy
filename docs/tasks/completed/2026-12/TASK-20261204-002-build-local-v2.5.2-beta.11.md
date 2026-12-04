@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Completed
 
 ## Created
 
@@ -169,7 +169,7 @@ BUILD_EXIT=0
 
 ```text
 21524461 chore(release): prepare v2.5.2-beta.11 local production build
-<build>  chore(release): build v2.5.2-beta.11 local production installer
+138327b2 chore(release): build v2.5.2-beta.11 local production installer
 ```
 
 ---
