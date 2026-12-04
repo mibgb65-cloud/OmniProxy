@@ -71,6 +71,8 @@ export const activityZh = {
   "activity.providerModels": "按提供商与模型",
   "activity.providerModelsHint":
     "每个提供商分别累计各模型的输入、输出和总 Token，包含已删除账号的历史用量；只按推理档位区分的变体（…-high／…-xhigh）合并为一行，悬浮可看合并了哪些型号。",
+  "activity.providerModelsCostHint":
+    "成本按模型发布商官方 API 标价与累计 Token 估算：缓存读取和长上下文按近期留存明细的折算比例外推，历史明细缺失会带来偏差；这是估算不是账单，没有官方价的型号显示 —。",
   "activity.mergedVariants": "已合并 {{count}} 个推理档位变体",
   "activity.modelCount": "{{count}} 个模型",
   "activity.legacyProvider": "历史归属待确认",

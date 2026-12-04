@@ -4,7 +4,7 @@ import { I18nProvider } from "../../i18n/provider"
 import { useUIStore } from "../../stores/ui-store"
 import { ProviderModelUsageView } from "./provider-model-usage"
 
-it("同名模型在不同提供商下显示各自输入输出与总量", () => {
+it("同名模型在不同提供商下显示各自输入输出、总量与成本", () => {
   useUIStore.setState({ language: "zh" })
   render(
     <I18nProvider>
@@ -21,6 +21,9 @@ it("同名模型在不同提供商下显示各自输入输出与总量", () => {
               requests: 2,
               completeUsage: 2,
             },
+            costMin: 1.23,
+            costMax: 1.23,
+            costKnown: true,
           },
           {
             providerId: "deepseek",
@@ -33,6 +36,9 @@ it("同名模型在不同提供商下显示各自输入输出与总量", () => {
               requests: 3,
               completeUsage: 3,
             },
+            costMin: 0,
+            costMax: 0,
+            costKnown: false,
           },
         ]}
       />
@@ -44,6 +50,10 @@ it("同名模型在不同提供商下显示各自输入输出与总量", () => {
   expect(deepseek.getByRole("cell", { name: "shared-model" })).toBeInTheDocument()
   expect(openai.getByRole("cell", { name: "110" })).toBeInTheDocument()
   expect(deepseek.getByRole("cell", { name: "220" })).toBeInTheDocument()
+  expect(openai.getByRole("columnheader", { name: "成本" })).toBeInTheDocument()
+  expect(openai.getByRole("cell", { name: "$1.23" })).toBeInTheDocument()
+  // 没有官方价的模型显示占位符，不能显示 0 美元。
+  expect(deepseek.getByRole("cell", { name: "—" })).toBeInTheDocument()
 })
 
 it("合并后的推理档位变体只显示基础模型名并计入同一行", () => {
@@ -64,6 +74,9 @@ it("合并后的推理档位变体只显示基础模型名并计入同一行", (
               requests: 1284,
               completeUsage: 1284,
             },
+            costMin: 12.5,
+            costMax: 12.5,
+            costKnown: true,
           },
         ]}
       />
@@ -74,4 +87,5 @@ it("合并后的推理档位变体只显示基础模型名并计入同一行", (
   expect(google.queryByRole("cell", { name: "gemini-4-neon-high" })).toBeNull()
   expect(google.getByText("1 个模型")).toBeInTheDocument()
   expect(google.getByText("1284")).toBeInTheDocument()
+  expect(google.getByRole("cell", { name: "$12.50" })).toBeInTheDocument()
 })

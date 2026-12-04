@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { Card, CardContent, CardHeader } from "../../components/ui/card"
 import { Tooltip } from "../../components/ui/tooltip"
 import { formatTokens, type ProviderModelUsage } from "../../services/activity"
+import { formatCost } from "./activity-format"
 
 export function ProviderModelUsageView({ items }: { items: ProviderModelUsage[] }) {
   const { t, i18n } = useTranslation()
@@ -16,6 +17,7 @@ export function ProviderModelUsageView({ items }: { items: ProviderModelUsage[] 
       <CardHeader>
         <h2 className="text-base font-semibold">{t("activity.providerModels")}</h2>
         <p className="text-muted-foreground text-sm">{t("activity.providerModelsHint")}</p>
+        <p className="text-muted-foreground text-sm">{t("activity.providerModelsCostHint")}</p>
       </CardHeader>
       <CardContent className="space-y-4">
         {groups.size ? (
@@ -47,6 +49,7 @@ export function ProviderModelUsageView({ items }: { items: ProviderModelUsage[] 
                           "activity.input",
                           "activity.output",
                           "activity.total",
+                          "activity.cost",
                           "activity.requests",
                         ] as const
                       ).map((key) => (
@@ -74,6 +77,9 @@ export function ProviderModelUsageView({ items }: { items: ProviderModelUsage[] 
                         </td>
                         <td className="px-4 py-3 font-mono font-medium tabular-nums">
                           {formatTokens(item.summary.totalTokens, i18n.resolvedLanguage)}
+                        </td>
+                        <td className="px-4 py-3 font-mono whitespace-nowrap tabular-nums">
+                          {formatCost(item.costMin, item.costMax, item.costKnown)}
                         </td>
                         <td className="px-4 py-3 tabular-nums">{item.summary.requests}</td>
                       </tr>

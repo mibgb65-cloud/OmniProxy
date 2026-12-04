@@ -42,6 +42,15 @@ func (p Price) rates(input int64) (cacheMiss, cacheHit, output float64) {
 	return p.Input, p.CachedInput, p.Output
 }
 
+// UnitRates 返回本次输入 Token 总量适用的官方单价（USD／百万 Token），
+// 供累计用量按与请求成本相同的分档口径折算，避免调用方复制长上下文阈值逻辑。
+func (p Price) UnitRates(input int64) (cacheMiss, cacheHit, output float64) {
+	if input < 0 {
+		input = 0
+	}
+	return p.rates(input)
+}
+
 // Cost 返回缓存未知时的上下界；输入总量已经包含缓存读取，不能重复计费。
 // 缓存计数非法时按输入量收敛，避免把历史脏数据算成负成本。
 func (p Price) Cost(input, output int64, cached *int64) (float64, float64) {

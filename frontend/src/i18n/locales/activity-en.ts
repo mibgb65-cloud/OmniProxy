@@ -77,6 +77,8 @@ export const activityEn = {
   "activity.providerModels": "By provider and model",
   "activity.providerModelsHint":
     "Input, output and total tokens per provider and model, including usage from deleted accounts. Variants that differ only by reasoning level (…-high / …-xhigh) are merged into one row; hover to see which model IDs were merged.",
+  "activity.providerModelsCostHint":
+    "Cost is estimated from the model publisher's official API list price and cumulative tokens: cache reads and long context are extrapolated from recent retained request details, so missing history can skew the value. This is an estimate, not a bill; models without an official price show —.",
   "activity.mergedVariants": "{{count}} reasoning-level variants merged",
   "activity.modelCount": "{{count}} models",
   "activity.legacyProvider": "Historical attribution unconfirmed",

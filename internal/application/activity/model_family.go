@@ -99,6 +99,10 @@ type modelTotals struct {
 	output   int64
 	requests int64
 	complete int64
+	// 成本只在「按提供商与模型」读取时累计；costSet 区分「没有价格」与真实的 0。
+	cost      float64
+	costKnown bool
+	costSet   bool
 }
 
 func (t *modelTotals) add(input, output, requests, complete int64) {
@@ -106,6 +110,17 @@ func (t *modelTotals) add(input, output, requests, complete int64) {
 	t.output += output
 	t.requests += requests
 	t.complete += complete
+}
+
+// addCost 累计成本并传播未知：家族里任何一个变体没有官方价时整行保持未知。
+func (t *modelTotals) addCost(value float64, known bool) {
+	if !t.costSet {
+		t.costKnown = known
+		t.costSet = true
+	} else {
+		t.costKnown = t.costKnown && known
+	}
+	t.cost += value
 }
 
 func (t modelTotals) summary() Summary {

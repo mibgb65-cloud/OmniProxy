@@ -17,6 +17,11 @@ type ProviderModel struct {
 	Model        string   `json:"model"`
 	Variants     []string `json:"variants,omitempty"`
 	Summary      Summary  `json:"summary"`
+	// CostMin／CostMax 是按发布商官方 API 标价与累计 Token 外推的美元成本，不是账单；
+	// 缓存与长上下文按留存明细的折算比例估算，CostKnown 为 false 表示没有官方价。
+	CostMin   float64 `json:"costMin"`
+	CostMax   float64 `json:"costMax"`
+	CostKnown bool    `json:"costKnown"`
 }
 
 func updateProviderModel(ctx context.Context, tx *sql.Tx, event proxy.RequestEvent, newRequest bool, inputDelta, outputDelta int64, completeDelta int) error {
@@ -35,6 +40,10 @@ func updateProviderModel(ctx context.Context, tx *sql.Tx, event proxy.RequestEve
 // providerModels 读取按提供商与模型的累计，并按模型家族归并推理档位变体。
 // 归并在读取时完成，不修改历史数据；同一个上游模型只有思考程度不同，统计上不拆行。
 func (s *Service) providerModels(ctx context.Context, families map[string]string) ([]ProviderModel, error) {
+	costIndex, err := s.modelCostIndex(ctx)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := s.db.QueryContext(ctx, `SELECT provider_id,provider_name,model,input_tokens,output_tokens,requests,completed_usage FROM usage_provider_models ORDER BY provider_name,provider_id,input_tokens+output_tokens DESC,model`)
 	if err != nil {
 		return nil, ErrUnavailable
@@ -69,6 +78,11 @@ func (s *Service) providerModels(ctx context.Context, families map[string]string
 			group.order = append(group.order, name)
 		}
 		total.add(input, output, requests, complete)
+		// 没有 Token 的型号不为成本贡献信息；不能让它把同一家族已定价的行标成未知。
+		if input+output > 0 {
+			cost, costKnown := costIndex.estimate(model, providerID, input, output)
+			total.addCost(cost, costKnown)
+		}
 		key := providerID + "\x00" + name
 		if variants[key] == nil {
 			variants[key] = map[string]bool{}
@@ -88,8 +102,12 @@ func (s *Service) providerModels(ctx context.Context, families map[string]string
 			return strings.ToLower(group.order[i]) < strings.ToLower(group.order[j])
 		})
 		for _, name := range group.order {
+			total := group.total[name]
 			item := ProviderModel{ProviderID: group.id, ProviderName: group.name, Model: name}
-			item.Summary = group.total[name].summary()
+			item.Summary = total.summary()
+			if total.costSet && total.costKnown && total.input+total.output > 0 {
+				item.CostMin, item.CostMax, item.CostKnown = total.cost, total.cost, true
+			}
 			item.Variants = variantNames(variants[group.id+"\x00"+name], name)
 			items = append(items, item)
 		}

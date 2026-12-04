@@ -170,6 +170,14 @@ export interface ProviderModel {
     "model": string;
     "variants"?: string[] | null;
     "summary": Summary;
+
+    /**
+     * CostMin／CostMax 是按发布商官方 API 标价与累计 Token 外推的美元成本，不是账单；
+     * 缓存与长上下文按留存明细的折算比例估算，CostKnown 为 false 表示没有官方价。
+     */
+    "costMin": number;
+    "costMax": number;
+    "costKnown": boolean;
 }
 
 /**

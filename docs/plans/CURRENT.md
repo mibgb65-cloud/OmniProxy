@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+进行中：[TASK-20261204-003](../tasks/active/TASK-20261204-003-usage-cost-by-model.md)：用量页「按提供商与模型」新增每个模型的累计成本估算。累计表没有缓存读取量与逐请求长上下文分档，因此在读取时用留存明细的实际折算费率外推；没有留存样本的模型按同提供商缓存命中比例与同阈值长上下文占比回退。无官方价显示 `—`，金额是估算不是账单。
+
 本地构建：[TASK-20261204-002](../tasks/completed/2026-12/TASK-20261204-002-build-local-v2.5.2-beta.11.md) 已交付 `v2.5.2-beta.11` Windows amd64 生产安装包，内容为模型参考价改为发布商官方 API 标价（实现 `3175c737`）。完整质量门、NSIS 打包、Windows 版本资源与 SHA256 校验通过（SHA256 `1ac82dded32364b108d51287e822a89b3b355c3f3b308d89fc8fee25d74576fa`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `21524461`。
 
 已完成：[TASK-20261204-001](../tasks/completed/2026-12/TASK-20261204-001-official-model-pricing.md)：模型参考价改为**发布商官方 API 标价**（ADR-032），实现提交 `3175c737`。原静态表只核对过少数 OpenAI 型号，本机实际使用的 `gemini-4-carbon-high`、`gpt-6.2-sol`、`deepseek-ai/DeepSeek-V4.1-Flash-1017`、`claude-opus-5-5-high` 等均无价，且 Anthropic／Gemini／DeepSeek 的缓存读取价口径与官方不符；现按发布商官方价格页覆盖 OpenAI／Anthropic／Google／DeepSeek／Kimi／MiniMax／小米／Z.AI／xAI／StepFun／Qwen 共 92 个价格条目，加入档位、仓库前缀、装饰 ID、日期版本归一与官方长上下文分档，无官方价仍显示 `—`。`task verify` EXIT=0（Go 全部包、前端 165 文件／1015 项、Windows production 构建）。
