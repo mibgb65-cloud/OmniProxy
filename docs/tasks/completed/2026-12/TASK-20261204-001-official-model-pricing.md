@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Completed
 
 ## Created
 
@@ -250,7 +250,7 @@ build                    PASS（windows:build:native，bin/omniproxy.exe）
 - [ ] Testing
 - [ ] Build
 - [x] ADR（`docs/decisions/ADR-032-publisher-official-model-pricing.md`）
-- [x] CURRENT（`docs/plans/CURRENT.md` 增加进行中条目）
+- [x] CURRENT（`docs/plans/CURRENT.md`：进行中 → 已完成条目）
 - [x] 产品文档（`docs/product/ACTIVITY.md`、`docs/product/SUBSCRIPTION.md`）
 
 ---
@@ -270,16 +270,26 @@ build                    PASS（windows:build:native，bin/omniproxy.exe）
 
 ## Commit
 
-待完成。
+```text
+3175c737 feat(tokenprice): 按模型发布商官方 API 标价估算成本
+```
 
 ---
 
 # Result
 
-待完成。
+- 模型参考价改为按发布商官方 API 标准按量美元标价计算，同一型号在直连、订阅、River、
+  WorkBuddy、HowToFix 等通道使用同一价格；不再按通道报价或换汇。
+- 价格表覆盖 OpenAI、Anthropic、Google、DeepSeek、Moonshot、MiniMax、Xiaomi MiMo、Z.AI、
+  xAI、StepFun、Alibaba Qwen 共 92 个官方价格条目，条目带发布商、官方 URL 与核对日期。
+- 修正缓存读取价（Anthropic／Gemini／DeepSeek／Kimi 等），并支持官方长上下文分档。
+- 实际在用型号恢复成本显示：`gemini-4-carbon-high`、`gpt-6.2-sol`、`gemini-4-neon-high`、
+  `deepseek-ai/DeepSeek-V4.1-Flash-1017`、`claude-opus-5-5-high` 等均可定价；
+  无发布商官方价的型号继续显示 `—`，不会猜价。
+- `task verify` EXIT=0（Go 全部包、前端 165 文件／1015 项、Windows production 构建）。
 
 ---
 
 # Completed
 
-待完成。
+2026-12-04 14:46（Asia/Singapore）
