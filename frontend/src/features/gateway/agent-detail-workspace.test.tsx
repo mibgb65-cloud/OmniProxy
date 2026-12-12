@@ -11,6 +11,8 @@ import {
   resetGatewayRuntime,
   listAgentClientsMock,
   getConfiguredAgentModelsMock,
+  getCodexGatewayModeMock,
+  setCodexGatewayModeMock,
   previewAgentPlanMock,
   applyAgentConfigMock,
   restoreAgentConfigMock,
@@ -71,6 +73,45 @@ beforeEach(() => {
     })),
   })
   applyAgentConfigMock.mockResolvedValue([])
+})
+
+it("Codex 网关切换模式后刷新已接入模型，不改账号轮换配置", async () => {
+  const user = userEvent.setup()
+  renderGateway("clients", { entry: "/gateway?tab=clients&client=codex" })
+  expect(await screen.findByText("Saved Model")).toBeInTheDocument()
+  const options = within(screen.getByRole("group", { name: "网关模式" }))
+  expect(options.getAllByRole("radio")).toHaveLength(2)
+  expect(options.getByRole("radio", { name: "全部模型" })).toBeChecked()
+  expect(setCodexGatewayModeMock).not.toHaveBeenCalled()
+  getConfiguredAgentModelsMock.mockResolvedValue({
+    models: [{ id: "gpt-test", name: "GPT Test" }],
+    defaultModel: "gpt-test",
+  })
+  await user.click(options.getByRole("radio", { name: "官方模式" }))
+  expect(setCodexGatewayModeMock.mock.calls[0]?.[0]).toBe("official")
+  expect(await screen.findByText("GPT Test")).toBeInTheDocument()
+  expect(options.getByRole("radio", { name: "官方模式" })).toBeChecked()
+  expect(screen.queryByText("Saved Model")).not.toBeInTheDocument()
+  await user.click(options.getByRole("radio", { name: "全部模型" }))
+  expect(setCodexGatewayModeMock.mock.calls[1]?.[0]).toBe("all")
+  expect(options.getByRole("radio", { name: "全部模型" })).toBeChecked()
+  expect(applyAgentConfigMock).not.toHaveBeenCalled()
+})
+
+it("保存模式失败保留原选择，旧勾选失效时仍能重新配置", async () => {
+  const user = userEvent.setup()
+  getCodexGatewayModeMock.mockResolvedValueOnce("official")
+  setCodexGatewayModeMock.mockRejectedValueOnce(new Error("failed"))
+  listAgentClientsMock.mockResolvedValue([{ ...item, errorCode: "no_models" }])
+  renderGateway("clients", { entry: "/gateway?tab=clients&client=codex" })
+  const official = await screen.findByRole("radio", { name: "官方模式" })
+  await waitFor(() => expect(official).toBeChecked())
+  await user.click(screen.getByRole("radio", { name: "全部模型" }))
+  expect(await screen.findByText(/保存失败/)).toBeInTheDocument()
+  expect(official).toBeChecked()
+  await user.click(screen.getByRole("button", { name: "一键配置" }))
+  expect(await screen.findByRole("checkbox", { name: "配置 Model a" })).toBeChecked()
+  expect(official).toBeDisabled()
 })
 
 it("右侧展示实际已接入模型，进入详情不发起配置预览或写入", async () => {
@@ -149,6 +190,7 @@ it("切换客户端隔离模型列表", async () => {
   await user.click(screen.getByRole("link", { name: "返回本地 Agent" }))
   await user.click(await screen.findByRole("link", { name: "配置 Claude Code CLI" }))
   expect(await screen.findByText("claude saved")).toBeInTheDocument()
+  expect(screen.queryByRole("group", { name: "网关模式" })).not.toBeInTheDocument()
   await waitFor(() => expect(screen.queryByText("codex saved")).not.toBeInTheDocument())
 })
 

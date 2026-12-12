@@ -38,14 +38,14 @@ func (s *Service) rotateAccounts(ctx context.Context, initial target, request pr
 		return s.rotateGoogleAccounts(ctx, initial, request)
 	}
 	candidates := request.Candidates
-	if initial.kind != "openai" || initial.authMethod != account.AuthSubscription || request.FixedAccount || s.rotationMode == nil {
+	if initial.kind != "openai" || !codexLoginMethod(initial.authMethod) || request.FixedAccount {
 		return candidates, nil
 	}
-	mode, err := s.rotationMode(ctx)
-	if err != nil || !validRotationMode(mode) {
-		return nil, proxy.Failure("configuration_unavailable", 503)
+	balanced, err := s.balanceCodexAccounts(ctx, request, initial.authMethod)
+	if err != nil {
+		return nil, err
 	}
-	if mode == "queue" || len(candidates) < 2 {
+	if !balanced || len(candidates) < 2 {
 		return candidates, nil
 	}
 	now := s.failover.now()

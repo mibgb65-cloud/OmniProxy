@@ -12,6 +12,17 @@ import (
 
 // clientEntries 仅排除已经确认不适合当前客户端的模型，未知能力保持未知。
 func (s *Service) clientEntries(ctx context.Context, client string) ([]catalog.Entry, error) {
+	if client == "codex" {
+		if source, ok := s.catalog.(interface {
+			CodexCatalog(context.Context) ([]catalog.Entry, error)
+		}); ok {
+			entries, err := source.CodexCatalog(ctx)
+			if err != nil {
+				return nil, failure("models_unavailable")
+			}
+			return catalog.ForProtocol(entries, "responses"), nil
+		}
+	}
 	if client == "antigravity" {
 		// 桌面端只连接 Google 通道，且要求原始模型 ID；独立路由模式的装饰 ID
 		// 会让客户端认不出模型与推理档位。

@@ -5,7 +5,28 @@ import (
 	"database/sql"
 	"errors"
 	"net/url"
+
+	"omniproxy/internal/application/account"
+	"omniproxy/internal/core/proxy"
 )
+
+// 官方模式只在 Codex 请求上启用已有的平衡策略，不修改账号页的轮换偏好。
+func (s *Service) balanceCodexAccounts(ctx context.Context, request proxy.Request, authMethod string) (bool, error) {
+	if request.Client == "codex" || request.FromCodexEntry {
+		official, err := s.codexOfficial(ctx)
+		if err != nil || official {
+			return official, err
+		}
+	}
+	if s.rotationMode == nil || authMethod != account.AuthSubscription {
+		return false, nil
+	}
+	mode, err := s.rotationMode(ctx)
+	if err != nil || !validRotationMode(mode) {
+		return false, proxy.Failure("configuration_unavailable", 503)
+	}
+	return mode == "balanced", nil
+}
 
 // CodexSettings 是当前 OmniProxy 网关的应用级 Codex 接入设置。
 type CodexSettings struct {

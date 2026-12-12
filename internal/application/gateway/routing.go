@@ -31,7 +31,7 @@ func (s *Service) RouteRequest(ctx context.Context, request proxy.Request) (prox
 	// selection 记录客户端选中的目录条目，用于把固定档位对应回用户选择的那一行。
 	selection := ""
 	if request.Protocol == "messages" && (strings.HasPrefix(request.Model, catalog.DesktopAliasPrefix) || strings.HasPrefix(request.Model, catalog.ClaudeEffortPrefix) || strings.HasSuffix(request.Model, catalog.ClaudeLongContextSuffix)) {
-		entries, err := s.Catalog(ctx)
+		entries, err := s.requestCatalog(ctx, request)
 		if err != nil {
 			return request, proxy.Failure("model_catalog_unavailable", 503)
 		}
@@ -182,7 +182,9 @@ func (s *Service) RouteRequest(ctx context.Context, request proxy.Request) (prox
 // resolvePreview 只解析一次路由决策；候选账号每次重新生成，重试时不叠加。
 func (s *Service) resolvePreview(ctx context.Context, request proxy.Request) (routes.Preview, []proxy.AccountCandidate, bool, error) {
 	var resolve func(context.Context, string) (routes.Plan, error)
-	if request.Client == agentendpoint.AntigravityCLI {
+	if source, ok := s.router.(codexRouter); ok && (request.Client == "codex" || request.FromCodexEntry) {
+		resolve = source.ResolveCodex
+	} else if request.Client == agentendpoint.AntigravityCLI {
 		source, ok := s.router.(interface {
 			ResolveAntigravityCLI(context.Context, string) (routes.Plan, error)
 		})

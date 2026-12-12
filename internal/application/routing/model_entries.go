@@ -75,7 +75,7 @@ func catalogEntries(data snapshot, rules []core.Rule, legacyChannels bool) ([]ca
 		}
 		entry := catalog.Entry{ID: id, Name: id, TargetModel: decision.Model, ProviderID: decision.ProviderID, Alias: matched}
 		// 独立模式发布装饰 ID；路由与档位解析仍以逻辑模型为身份，两者都保留。
-		if base, _, ok := resolveDecoratedModel(data, id); ok {
+		if base, _, ok := resolveDecoratedModel(data, id); ok && base != id {
 			entry.LogicalID = base
 		}
 		entry.Protocols = []string{"chat_completions", "responses", "messages"}
@@ -170,7 +170,7 @@ func catalogEntries(data snapshot, rules []core.Rule, legacyChannels bool) ([]ca
 				entry.Metadata = workbuddyai.ModelMetadata(entry.TargetModel)
 			}
 		}
-		if decision.Locked {
+		if decision.Locked && !(data.codexMode != "" && entry.ProviderKind == "openai") {
 			// 独立模式的显示名就是带服务商名的客户端可见 ID，避免同名模型难以区分。
 			entry.Name = id
 		}

@@ -26,6 +26,7 @@ export function AgentClientSettings({
   // 配置被其它工具改过时，后台目录刷新会停住；此时「一键配置」必须可点，
   // 语义变成「先读回当前文件、再预览并应用」，同一次点击完成恢复。
   const needsReread = item.errorCode === "config_changed"
+  const needsSelection = item.client === "codex" && item.errorCode === "no_models"
   async function reload() {
     setReloading(true)
     setReloadError(null)
@@ -82,7 +83,7 @@ export function AgentClientSettings({
                 actions.busy ||
                 reloading ||
                 !models.length ||
-                (!!item.errorCode && !needsReread)
+                (!!item.errorCode && !needsReread && !needsSelection)
               }
               onClick={() => (needsReread ? void reload() : onConfigure(item))}
             >
@@ -120,9 +121,11 @@ export function AgentClientSettings({
           </div>
           {item.errorCode || actions.error || reloadError ? (
             <p role="alert" className="text-destructive text-sm">
-              {t(
-                `agents.error.${reloadError ?? actions.error ?? agentError(`agent: ${item.errorCode}`)}`,
-              )}
+              {needsSelection && !reloadError && !actions.error
+                ? t("agents.codexMode.reselect")
+                : t(
+                    `agents.error.${reloadError ?? actions.error ?? agentError(`agent: ${item.errorCode}`)}`,
+                  )}
             </p>
           ) : null}
           {actions.busy ? (

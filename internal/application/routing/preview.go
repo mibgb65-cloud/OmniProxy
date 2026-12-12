@@ -20,9 +20,9 @@ type snapshot struct {
 	// mode 与 disabled 决定客户端可见的模型 ID 集合；零值按聚合模式、全部开启处理。
 	mode     Mode
 	disabled map[string]bool
-	// decorate 只在独立模式的全局快照里为真：Antigravity 通道等单服务商作用域
-	// 发布不带服务商名的原始 ID，客户端才能继续识别模型与档位。
-	decorate bool
+	// 各客户端可独立选择是否按服务商拆分，全局 mode 仍决定模型开关的键。
+	decorate  bool
+	codexMode CodexMode
 }
 
 func (s *Service) snapshot(ctx context.Context) (snapshot, error) {
@@ -135,15 +135,26 @@ func (s *Service) Aliases(ctx context.Context) ([]string, error) {
 // 被关闭的模型不再可路由，返回明确的 model_disabled。
 func evaluate(id string, rule core.Rule, matched bool, data snapshot) Preview {
 	logical, locked, decorated := id, provider.Configuration{}, false
-	if !matched && data.mode == ModeIndependent && data.decorate {
+	if !matched && data.decorate {
 		base, item, found := resolveDecoratedModel(data, id)
 		if !found {
+			if data.codexMode == CodexOfficial {
+				return Preview{InputModel: id, Model: id, ErrorCode: "unsupported_model"}
+			}
 			// 独立模式不发布裸模型名，避免客户端把它误当成另一个模型。
 			return Preview{InputModel: id, Model: id, ErrorCode: "model_provider_required"}
 		}
 		logical, locked, decorated = base, item, true
 	}
-	if !matched && data.disabledFor(id) {
+	exposureID := id
+	if data.codexMode != "" && decorated {
+		if data.mode == ModeAggregate {
+			exposureID = logical
+		} else if locked.Kind == "openai" {
+			exposureID = decoratedModelName(logical, locked)
+		}
+	}
+	if !matched && data.disabledFor(exposureID) {
 		return Preview{InputModel: id, Model: logical, ErrorCode: "model_disabled"}
 	}
 	result := Preview{InputModel: id, Model: logical, Matched: matched, Locked: decorated}

@@ -180,6 +180,11 @@ func (s *Service) refreshCodex(ctx context.Context, entries []catalog.Entry, con
 		return err
 	}
 	defer clear(configBody)
+	configBody, err = refreshCodexDefault(configBody, values, entries)
+	if err != nil {
+		return err
+	}
+	defer clear(configBody)
 	if values["model_catalog_json"] != s.catalogPath() {
 		if digest(configBody, true) == config.revision {
 			return nil
@@ -215,35 +220,6 @@ func (s *Service) refreshCodex(ctx context.Context, entries []catalog.Entry, con
 			return rollbackFile(s.catalogPath(), digest(body, true), before)
 		}
 		return nil
-	}
-	original, _ := values["model"].(string)
-	selected := upgradeClaudeDefault(entries, original)
-	present := false
-	for _, entry := range entries {
-		if entry.ID == selected {
-			present = true
-		}
-	}
-	if !present && len(entries) > 0 {
-		selected = entries[0].ID
-	}
-	if selected != original {
-		provider, _ := values["model_provider"].(string)
-		if provider == "" {
-			provider = "openai"
-		}
-		fields := map[string]string{"model": quote(selected)}
-		if !present {
-			fields["model_reasoning_effort"] = ""
-		}
-		updated, patchErr := patchTOML(configBody, provider, fields)
-		err = patchErr
-		if err != nil {
-			return errors.Join(err, rollbackCatalog())
-		}
-		clear(configBody)
-		configBody = updated
-		defer clear(updated)
 	}
 	configChanged := digest(configBody, true) != config.revision
 	if !configChanged && !catalogChanged {

@@ -132,6 +132,16 @@ export const agentsEn = {
   "agents.claudeGroupDescription": "Choose the CLI or desktop app to configure its connection.",
   "agents.selectClient": "Choose a local agent, then open its configuration page to connect it.",
   "agents.codexDescription": "Shared connection settings for the CLI and desktop app.",
+  "agents.codexMode.title": "Gateway mode",
+  "agents.codexMode.official": "Official only",
+  "agents.codexMode.all": "All models",
+  "agents.codexMode.officialHint":
+    "Use signed-in Codex accounts only and keep official model names.",
+  "agents.codexMode.allHint":
+    "OpenAI models keep their original names. Other model names include the provider.",
+  "agents.codexMode.retry": "Retry",
+  "agents.codexMode.reselect":
+    "None of your selected models are available in this mode. Configure the connection again to choose models or switch back.",
   "agents.claudeDescription": "Connect Claude Code in your terminal.",
   "agents.desktopDescription": "Connect the Code feature in the Claude desktop app.",
   "agents.open": "Open configuration",

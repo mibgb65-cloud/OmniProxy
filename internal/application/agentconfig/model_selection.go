@@ -52,6 +52,11 @@ func (s *Service) selectedCatalog(ctx context.Context, client string, entries []
 	if len(stored.String) > maxSelectedModels*132 || json.Unmarshal([]byte(stored.String), &ids) != nil || ids == nil {
 		return nil, failure("invalid_model_selection")
 	}
+	if client == "codex" && len(ids) <= maxSelectedModels {
+		for i, id := range ids {
+			ids[i] = codexSelection(entries, id)
+		}
+	}
 	// 临时不可用的选择继续保留；恢复可用后重新加入，绝不回退到用户未选的模型。
 	return filterSelectedModels(entries, ids, false)
 }

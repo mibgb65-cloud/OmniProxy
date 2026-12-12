@@ -3,11 +3,38 @@ package gateway
 import (
 	"context"
 
+	routes "omniproxy/internal/application/routing"
 	"omniproxy/internal/core/agentendpoint"
 	catalog "omniproxy/internal/core/modelcatalog"
 	"omniproxy/internal/core/proxy"
 	"omniproxy/internal/provider/deepseek"
 )
+
+type codexRouter interface {
+	GetCodexMode(context.Context) (routes.CodexMode, error)
+	CodexCatalog(context.Context) ([]catalog.Entry, error)
+	ResolveCodex(context.Context, string) (routes.Plan, error)
+}
+
+// CodexCatalog 为受管配置和远程发现提供相同的 Responses 模型。
+func (s *Service) CodexCatalog(ctx context.Context) ([]catalog.Entry, error) {
+	if source, ok := s.router.(codexRouter); ok {
+		return source.CodexCatalog(ctx)
+	}
+	return s.Catalog(ctx)
+}
+
+func (s *Service) codexOfficial(ctx context.Context) (bool, error) {
+	source, ok := s.router.(codexRouter)
+	if !ok {
+		return false, nil
+	}
+	mode, err := source.GetCodexMode(ctx)
+	if err != nil {
+		return false, proxy.Failure("routing_configuration_unavailable", 503)
+	}
+	return mode == routes.CodexOfficial, nil
+}
 
 func (s *Service) AntigravityCLICatalog(ctx context.Context) ([]catalog.Entry, error) {
 	source, ok := s.router.(interface {
@@ -31,6 +58,9 @@ func (s *Service) AntigravityCatalog(ctx context.Context) ([]catalog.Entry, erro
 }
 
 func (s *Service) requestCatalog(ctx context.Context, request proxy.Request) ([]catalog.Entry, error) {
+	if request.Client == "codex" || request.FromCodexEntry {
+		return s.CodexCatalog(ctx)
+	}
 	if request.Client == agentendpoint.AntigravityCLI {
 		return s.AntigravityCLICatalog(ctx)
 	}

@@ -409,6 +409,13 @@ export function GatewayStop(): $CancellablePromise<gateway$0.Info> {
 }
 
 /**
+ * GetCodexGatewayMode 返回 Codex CLI 和桌面端共用的模式。
+ */
+export function GetCodexGatewayMode(): $CancellablePromise<string> {
+    return $Call.ByID(440928991);
+}
+
+/**
  * GetCodexQuotaActivationStatus 只返回计数与安全状态，不暴露账号身份或消息内容。
  */
 export function GetCodexQuotaActivationStatus(): $CancellablePromise<quotaactivation$0.Status> {
@@ -803,6 +810,13 @@ export function SetCloseBehavior(value: string): $CancellablePromise<string> {
  */
 export function SetCodexAccountRotationMode(mode: string): $CancellablePromise<gateway$0.CodexSettings> {
     return $Call.ByID(4115012492, mode);
+}
+
+/**
+ * SetCodexGatewayMode 保存模型范围，受管目录仍按配置版本保护外部修改。
+ */
+export function SetCodexGatewayMode(mode: string): $CancellablePromise<void> {
+    return $Call.ByID(592757283, mode);
 }
 
 /**

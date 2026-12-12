@@ -17,6 +17,12 @@ import { Route as GatewayRoute } from "../../app/routes/gateway"
 import { SidebarGatewayStatus } from "./sidebar-gateway-status"
 import type { GatewayTab } from "./gateway-tabs"
 const listAgentClientsMock = vi.hoisted(() => vi.fn().mockResolvedValue([]))
+const getCodexGatewayModeMock = vi.hoisted(() => vi.fn().mockResolvedValue("all"))
+const setCodexGatewayModeMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
+vi.mock("../../services/codex-settings", () => ({
+  getCodexGatewayMode: getCodexGatewayModeMock,
+  setCodexGatewayMode: setCodexGatewayModeMock,
+}))
 vi.mock("../../services/failover", () => ({
   getFailoverSettings: vi.fn().mockResolvedValue({ enabled: true, maxAttempts: 3 }),
   setFailoverEnabled: vi.fn(async (enabled: boolean) => ({ enabled, maxAttempts: 3 })),
@@ -44,6 +50,8 @@ const updateAgentMock = vi.hoisted(() => vi.fn())
 const openAgentUpdateMock = vi.hoisted(() => vi.fn())
 const agentErrorMock = vi.hoisted(() => vi.fn(() => "failed"))
 export {
+  getCodexGatewayModeMock,
+  setCodexGatewayModeMock,
   readDashboardMock,
   listAgentClientsMock,
   getConfiguredAgentModelsMock,

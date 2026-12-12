@@ -116,7 +116,7 @@ func declaringProviders(data snapshot, model string) []provider.Configuration {
 // 独立模式按（服务商，模型）拆行；已被关闭的行仍在此列表中，供界面重新开启。
 func publishedModelIDs(data snapshot) []string {
 	ids := logicalModelIDs(data)
-	if data.mode != ModeIndependent || !data.decorate {
+	if !data.decorate {
 		return ids
 	}
 	result := make([]string, 0, len(ids))
@@ -124,6 +124,9 @@ func publishedModelIDs(data snapshot) []string {
 	for _, model := range ids {
 		for _, item := range declaringProviders(data, model) {
 			id := decoratedModelName(model, item)
+			if data.codexMode != "" && item.Kind == "openai" {
+				id = model
+			}
 			if id != "" && seen[id] {
 				// 两个服务商显示名相同：后来者退回提供商 ID，保证每一行仍能唯一定位。
 				id = model + "(" + item.ID + ")"
@@ -144,8 +147,11 @@ func publishedModelIDs(data snapshot) []string {
 // 标签，长度相同时取提供商 ID 较小者，与 publishedModelIDs 的碰撞处理保持一致。
 // 显示名相同的服务商在生成时会退回 `(提供商 ID)`，这里同样接受这种后缀。
 func resolveDecoratedModel(data snapshot, id string) (string, provider.Configuration, bool) {
-	if data.mode != ModeIndependent || !data.decorate {
+	if !data.decorate {
 		return "", provider.Configuration{}, false
+	}
+	if item, found := data.codexNative(id); found {
+		return id, item, true
 	}
 	var best provider.Configuration
 	bestModel, bestLabel := "", ""

@@ -41,7 +41,7 @@ func (s *Service) Transparent(ctx context.Context, request proxy.PassthroughRequ
 	if model == "" {
 		return true
 	}
-	decision, _, _, err := s.resolvePreview(ctx, proxy.Request{Model: model})
+	decision, _, _, err := s.resolvePreview(ctx, proxy.Request{Client: "codex", Model: model})
 	if err != nil || !decision.Routable {
 		return true
 	}
@@ -66,17 +66,28 @@ func (s *Service) OpenPassthrough(ctx context.Context, request proxy.Passthrough
 	if model == "" || s.router == nil {
 		return s.openFallbackSession(ctx, model, effort, "")
 	}
-	decision, candidates, fixed, err := s.resolvePreview(ctx, proxy.Request{Model: model})
+	decision, candidates, fixed, err := s.resolvePreview(ctx, proxy.Request{Client: "codex", Model: model})
 	if err != nil {
 		return nil, proxy.Failure("routing_configuration_unavailable", 503)
 	}
 	if !decision.Routable {
+		if decision.ErrorCode == "model_disabled" {
+			return nil, proxy.Failure("model_disabled", 403)
+		}
 		if decision.ErrorCode == "unsupported_model" {
+			official, err := s.codexOfficial(ctx)
+			if err != nil {
+				return nil, err
+			}
+			if official {
+				return nil, proxy.Failure("unsupported_model", 400)
+			}
 			return s.openFallbackSession(ctx, model, effort, "")
 		}
 		return nil, proxy.Failure(routeFailureCode(decision), 503)
 	}
 	plan := proxy.Request{
+		Client:     "codex",
 		ProviderID: decision.ProviderID, AccountID: decision.AccountID,
 		AccountUpdatedAt: decision.AccountUpdatedAt, Model: decision.Model,
 		Effort: effort, Candidates: candidates, FixedAccount: fixed, Protocol: "responses",
@@ -103,14 +114,13 @@ func (s *Service) openFallbackSession(ctx context.Context, model, effort, base s
 	initial := targets[0]
 	candidates := make([]proxy.AccountCandidate, 0, len(targets))
 	for _, item := range targets {
-		candidates = append(candidates, proxy.AccountCandidate{AccountID: item.accountID, UpdatedAt: item.updatedAt})
-	}
-	for _, item := range targets[1:] {
-		if !sameTargetPool(initial, item) {
-			return nil, proxy.Failure("invalid_configuration", 503)
+		// 官方登录与导入的 auth.json 可以同时存在，握手后仍只能在首选账号的同池内重试。
+		if sameTargetPool(initial, item) {
+			candidates = append(candidates, proxy.AccountCandidate{AccountID: item.accountID, UpdatedAt: item.updatedAt})
 		}
 	}
 	plan := proxy.Request{
+		Client:     "codex",
 		ProviderID: initial.snapshot.ProviderID, AccountID: initial.accountID,
 		AccountUpdatedAt: initial.updatedAt, Model: model, Effort: effort, Protocol: "responses",
 		Candidates: candidates,
@@ -127,6 +137,10 @@ func (s *Service) openFallbackSession(ctx context.Context, model, effort, base s
 func (s *Service) passthroughFallbackTargets(ctx context.Context) ([]target, error) {
 	if s.providers == nil || s.accounts == nil {
 		return nil, proxy.Failure("invalid_configuration", 503)
+	}
+	official, err := s.codexOfficial(ctx)
+	if err != nil {
+		return nil, err
 	}
 	providers, err := s.providers.List(ctx)
 	if err != nil {
@@ -161,7 +175,7 @@ func (s *Service) passthroughFallbackTargets(ctx context.Context) ([]target, err
 	// 订阅与按量是两个计费池；握手没有模型可解析时优先保留原有订阅行为，
 	// 没有订阅账号时才使用 API Key 池，不能把两种凭据混在同一条连接里。
 	targets := subscriptions
-	if len(targets) == 0 {
+	if len(targets) == 0 && !official {
 		targets = apiKeys
 	}
 	if len(targets) == 0 {

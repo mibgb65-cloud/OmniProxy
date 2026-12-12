@@ -53,7 +53,7 @@ func (s *Service) ConfiguredModels(ctx context.Context, client string) (Configur
 	if err != nil {
 		return result, err
 	}
-	result.DefaultModel = upgradeClaudeDefault(entries, existingModel(client, before.body))
+	result.DefaultModel = upgradeClientDefault(client, entries, existingModel(client, before.body))
 	switch {
 	case isGatewayAgent(client):
 		result.Models, err = configuredGatewayAgent(client, before.body)

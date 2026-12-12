@@ -20,6 +20,15 @@ func TestCodexSettingsBindingsPersistWithoutClientAccess(t *testing.T) {
 	}
 	// 不初始化 Agent、凭据或桌面实例，证明开关只依赖非敏感网关设置。
 	service := &AppService{db: db}
+	if mode, err := service.GetCodexGatewayMode(); err != nil || mode != "all" {
+		t.Fatal("default gateway mode missing", mode, err)
+	}
+	if err := service.SetCodexGatewayMode("official"); err != nil {
+		t.Fatal(err)
+	}
+	if err := service.SetCodexGatewayMode("unknown"); err == nil {
+		t.Fatal("accepted invalid gateway mode")
+	}
 	if settings, err := service.GetCodexSettings(); err != nil || !settings.WebSocketEnabled {
 		t.Fatal("default settings missing", err)
 	}
@@ -27,6 +36,9 @@ func TestCodexSettingsBindingsPersistWithoutClientAccess(t *testing.T) {
 		t.Fatal("disable failed", err)
 	}
 	service = &AppService{db: db}
+	if mode, err := service.GetCodexGatewayMode(); err != nil || mode != "official" {
+		t.Fatal("gateway mode not persisted", mode, err)
+	}
 	if _, err := service.SetCodexQuotaAutoActivation(true); err == nil {
 		t.Fatal("uninitialized activation worker accepted authorization")
 	}

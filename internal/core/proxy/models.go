@@ -84,7 +84,11 @@ func (s *Server) writeModelCatalog(w http.ResponseWriter, r *http.Request, codex
 	ctx := r.Context()
 	var entries []catalog.Entry
 	var err error
-	if client == agentendpoint.AntigravityCLI {
+	if source, ok := s.opts.Upstream.(interface {
+		CodexCatalog(context.Context) ([]catalog.Entry, error)
+	}); ok && (codex || client == "codex") {
+		entries, err = source.CodexCatalog(ctx)
+	} else if client == agentendpoint.AntigravityCLI {
 		source, ok := s.opts.Upstream.(interface {
 			AntigravityCLICatalog(context.Context) ([]catalog.Entry, error)
 		})

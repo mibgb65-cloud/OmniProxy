@@ -50,6 +50,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeFailure(w, authErr)
 		return
 	}
+	if client == "" && resolved.passthrough {
+		client = "codex"
+	}
 	if clientAllowed(resolved.clients, agentendpoint.AntigravityCLI) && client != agentendpoint.AntigravityCLI {
 		writeFailure(w, Failure("unauthorized", 401))
 		return

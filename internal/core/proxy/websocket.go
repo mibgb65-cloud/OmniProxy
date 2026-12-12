@@ -135,6 +135,7 @@ func (s *Server) serveResponsesSocket(w http.ResponseWriter, r *http.Request, ac
 			s.rejectSocketRequest(r.Context(), socket, err)
 			return
 		}
+		request.Client = access.client
 		if !generate {
 			ctx, cancel := context.WithTimeout(r.Context(), s.opts.RequestTimeout)
 			_, err = s.routeSocketRequest(ctx, request)
