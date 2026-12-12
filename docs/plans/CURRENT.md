@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+本地构建 [TASK-20261212-002](../tasks/completed/2026-12/TASK-20261212-002-build-local-v2.5.2-beta.13.md) 已交付 [v2.5.2-beta.13](../releases/v2.5.2-beta.13.md) Windows amd64 安装包，包含 Codex 网关模式切换（`e72ba2cd`），版本提交 `24bea055`。迁移 `059` 默认启用全部模型。生产质量检查、NSIS 打包、版本资源、内含程序及摘要复验通过。安装包未签名、未安装、未公开。SHA256 为 `f16d337657168eeb611c15f6059d69009f0cd6a6f10ff0e1793dbc37bead5272`。
+
 已完成 [TASK-20261212-001](../tasks/completed/2026-12/TASK-20261212-001-codex-gateway-modes.md)。Codex 网关支持官方模式与全部模型切换。官方模式只在同池 Codex 登录账号间平衡，全部模型模式默认保留多服务商。两种模式均保留 OpenAI 原名。迁移 `059`，实现提交 `e72ba2cd`。开发模式质量门通过，前端 1017 项测试通过。
 
 本地构建：[TASK-20261204-004](../tasks/completed/2026-12/TASK-20261204-004-build-local-v2.5.2-beta.12.md) 已交付 `v2.5.2-beta.12` Windows amd64 生产安装包，内容为用量页按模型显示成本估算（实现 `2cf02e2d`），同时包含 Beta.11 的发布商官方 API 标价重做（`3175c737`）。完整质量门、NSIS 打包、Windows 版本资源与 SHA256 校验通过（SHA256 `8f044a228ffacb3befd420077ed1ac6ba031f179235df7de147fd08b5ea500ee`）；安装包未签名、未安装、未公开，待用户本地覆盖更新。版本准备提交 `4b8d148b`。
