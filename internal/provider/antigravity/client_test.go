@@ -61,6 +61,20 @@ func TestOAuthConfigBoundariesAndInstalledComponent(t *testing.T) {
 			}
 		})
 	}
+	for _, test := range []struct {
+		name  string
+		size  int64
+		valid bool
+	}{
+		{"old-limit-exceeded", 256<<20 + 1, true},
+		{"current-installed-size", 308200680, true},
+		{"above-new-limit", maxInstalledComponentBytes + 1, false},
+		{"too-small", minInstalledComponentBytes - 1, false},
+	} {
+		if got := validInstalledComponentSize(test.size); got != test.valid {
+			t.Fatalf("component size %s (%d): got %v, want %v", test.name, test.size, got, test.valid)
+		}
+	}
 	if os.Getenv("OMNIPROXY_TEST_AGY_CONFIG") == "1" {
 		value, err := InstalledOAuthConfig()
 		if err != nil || value.ClientID != desktopClientID || len(value.ClientSecret) != 35 {
