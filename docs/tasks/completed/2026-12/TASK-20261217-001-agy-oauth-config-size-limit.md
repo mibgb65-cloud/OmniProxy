@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Completed
 
 ## Created
 
@@ -183,7 +183,7 @@ None.
 ## Commit
 
 ```text
-<待填写> fix(provider): accept current agy component size for OAuth config
+e816b728d fix(provider): accept current agy component size for OAuth config
 ```
 
 ---

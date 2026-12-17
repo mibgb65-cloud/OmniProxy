@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+已修复：[TASK-20261217-001](../tasks/completed/2026-12/TASK-20261217-001-agy-oauth-config-size-limit.md) Google AI 订阅登录报「无法识别本机 Antigravity 客户端配置」：官方 `agy 1.5.31` 体积约 294 MiB，超过 `InstalledOAuthConfig()` 旧的 256 MiB 上限；组件读取上限调整为 1 GiB，客户端 ID 与配置指纹校验不变。本机 `OMNIPROXY_TEST_AGY_CONFIG=1` 组件识别与 `task verify`（前端 165 文件／1017 项、Go 全部包、Windows 构建）通过。实现提交 `e816b728d`。
+
 本地构建 [TASK-20261212-002](../tasks/completed/2026-12/TASK-20261212-002-build-local-v2.5.2-beta.13.md) 已交付 [v2.5.2-beta.13](../releases/v2.5.2-beta.13.md) Windows amd64 安装包，包含 Codex 网关模式切换（`e72ba2cd`），版本提交 `24bea055`。迁移 `059` 默认启用全部模型。生产质量检查、NSIS 打包、版本资源、内含程序及摘要复验通过。安装包未签名、未安装、未公开。SHA256 为 `f16d337657168eeb611c15f6059d69009f0cd6a6f10ff0e1793dbc37bead5272`。
 
 已完成 [TASK-20261212-001](../tasks/completed/2026-12/TASK-20261212-001-codex-gateway-modes.md)。Codex 网关支持官方模式与全部模型切换。官方模式只在同池 Codex 登录账号间平衡，全部模型模式默认保留多服务商。两种模式均保留 OpenAI 原名。迁移 `059`，实现提交 `e72ba2cd`。开发模式质量门通过，前端 1017 项测试通过。
