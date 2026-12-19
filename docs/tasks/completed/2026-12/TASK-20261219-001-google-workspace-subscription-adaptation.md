@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Completed
 
 ## Created
 
@@ -192,7 +192,7 @@ None.
 ## Commit
 
 ```text
-<待填写> feat(google): adapt workspace subscription info and quota descriptions
+3b73b9af9 feat(google): adapt workspace subscription info and quota descriptions
 ```
 
 ---
@@ -207,4 +207,4 @@ Google Workspace 商业套餐（`ws-gemini-teams-standard-tier`）的套餐名�
 
 # Completed
 
-（未完成）
+2026-12-19 09:40
