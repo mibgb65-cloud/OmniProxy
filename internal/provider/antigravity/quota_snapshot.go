@@ -12,7 +12,7 @@ func ValidateQuotaSnapshot(value Quota) bool {
 	}
 	names, ids := map[string]bool{}, map[string]bool{}
 	for _, group := range value.Groups {
-		if !quotaText(group.Name, 128, false) || names[group.Name] || len(group.Buckets) > 32 {
+		if !quotaText(group.Name, 128, false) || names[group.Name] || len(group.Buckets) > 32 || !quotaText(group.Description, 512, true) {
 			return false
 		}
 		names[group.Name] = true

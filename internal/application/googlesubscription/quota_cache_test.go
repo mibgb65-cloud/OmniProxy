@@ -60,6 +60,21 @@ func TestGoogleQuotaPersistsAcrossDatabaseReopenAndRetainsMissingFields(t *testi
 	}
 }
 
+func TestGoogleQuotaSnapshotPersistsGroupDescription(t *testing.T) {
+	ctx := context.Background()
+	s, item, version, value := cachedQuotaFixture(t)
+	value.Groups[0].Name = "Gemini Models"
+	value.Groups[0].Description = "Contact your administrator for usage details."
+	value.Groups[0].Buckets = []antigravity.QuotaBucket{}
+	if _, err := s.quotaCache.Save(ctx, item, version, value); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.quotaCache.Read(ctx, item, version)
+	if err != nil || got == nil || len(got.Groups) != 1 || got.Groups[0].Description != value.Groups[0].Description || len(got.Groups[0].Buckets) != 0 {
+		t.Fatal("group description was lost", got, err)
+	}
+}
+
 func TestGoogleQuotaRetentionRespectsWindowBoundaries(t *testing.T) {
 	const fetchedAt = "2026-11-26T12:30:00Z"
 	const future = "2026-11-26T17:30:00Z"

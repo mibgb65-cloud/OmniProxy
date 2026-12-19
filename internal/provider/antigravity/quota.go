@@ -16,9 +16,11 @@ type Quota struct {
 }
 
 // QuotaGroup 是官方返回的独立模型共享额度组。
+// Description 是官方可选说明；Workspace 套餐没有数值窗口时用它说明配额归属。
 type QuotaGroup struct {
-	Name    string        `json:"name"`
-	Buckets []QuotaBucket `json:"buckets"`
+	Name        string        `json:"name"`
+	Description string        `json:"description,omitempty"`
+	Buckets     []QuotaBucket `json:"buckets"`
 }
 
 // QuotaBucket 的 nil 比例表示未返回，不代表耗尽或满额。
@@ -79,8 +81,9 @@ func normalizeQuotaBucket(raw rawQuotaBucket) (QuotaBucket, error) {
 func (c *Client) ReadQuota(ctx context.Context, cred Credentials) (Quota, error) {
 	var raw struct {
 		Groups *[]struct {
-			Name    string           `json:"displayName"`
-			Buckets []rawQuotaBucket `json:"buckets"`
+			Name        string           `json:"displayName"`
+			Description string           `json:"description"`
+			Buckets     []rawQuotaBucket `json:"buckets"`
 		} `json:"groups"`
 	}
 	if !cred.Valid() {
@@ -95,11 +98,11 @@ func (c *Client) ReadQuota(ctx context.Context, cred Credentials) (Quota, error)
 	result := Quota{Groups: []QuotaGroup{}, FetchedAt: time.Now().UTC().Format(time.RFC3339Nano)}
 	groupNames, bucketIDs := map[string]bool{}, map[string]bool{}
 	for _, group := range *raw.Groups {
-		if !quotaText(group.Name, 128, false) || groupNames[group.Name] || len(group.Buckets) > 32 {
+		if !quotaText(group.Name, 128, false) || groupNames[group.Name] || len(group.Buckets) > 32 || !quotaText(group.Description, 512, true) {
 			return Quota{}, Failure("invalid_response")
 		}
 		groupNames[group.Name] = true
-		normalized := QuotaGroup{Name: group.Name, Buckets: []QuotaBucket{}}
+		normalized := QuotaGroup{Name: group.Name, Description: group.Description, Buckets: []QuotaBucket{}}
 		for _, value := range group.Buckets {
 			bucket, err := normalizeQuotaBucket(value)
 			if err != nil || bucketIDs[value.ID] || len(bucketIDs) >= 256 {

@@ -50,6 +50,32 @@ func TestQuotaUsesSummaryAndPreservesUnknownZeroAndPrecision(t *testing.T) {
 	}
 }
 
+func TestQuotaPreservesWorkspaceGroupDescriptionsWithoutInventingWindows(t *testing.T) {
+	const body = `{"groups":[{"displayName":"Gemini Models","description":"Your Gemini usage draws from your quota, with optional pay-as-you-go overages managed by your administrator.","buckets":[]},{"displayName":"Third-Party Models","description":"Not included in base quota. Usage is billed pay-as-you-go.","buckets":[]}]}`
+	client := New(transportFunc(func(*http.Request) (*http.Response, error) { return reply(http.StatusOK, body), nil }))
+	quota, err := client.ReadQuota(context.Background(), testCredentials())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(quota.Groups) != 2 || quota.Groups[0].Description != "Your Gemini usage draws from your quota, with optional pay-as-you-go overages managed by your administrator." ||
+		quota.Groups[1].Description != "Not included in base quota. Usage is billed pay-as-you-go." ||
+		quota.Groups[0].Buckets == nil || len(quota.Groups[0].Buckets) != 0 || len(quota.Groups[1].Buckets) != 0 {
+		t.Fatal("workspace quota description or empty buckets changed")
+	}
+	if !ValidateQuotaSnapshot(quota) {
+		t.Fatal("workspace quota snapshot was rejected")
+	}
+	for _, bad := range []string{
+		`{"groups":[{"displayName":"Gemini Models","description":"line\nbreak","buckets":[]}]}`,
+		`{"groups":[{"displayName":"Gemini Models","description":"` + strings.Repeat("x", 513) + `","buckets":[]}]}`,
+	} {
+		client = New(transportFunc(func(*http.Request) (*http.Response, error) { return reply(http.StatusOK, bad), nil }))
+		if _, err := client.ReadQuota(context.Background(), testCredentials()); ErrorCode(err) != "invalid_response" {
+			t.Fatal("malformed quota description was accepted")
+		}
+	}
+}
+
 func TestQuotaRejectsMalformedBoundsAndRetainsEmptyAsUnknown(t *testing.T) {
 	for _, body := range []string{
 		`{}`, `{"groups":null}`,

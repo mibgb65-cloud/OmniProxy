@@ -83,6 +83,36 @@ describe("Google subscription quota", () => {
     await act(async () => finish({ groups: [], fetchedAt: "2026-10-16T00:01:00Z" }))
     expect(await screen.findByText("Google 暂未返回可用额度窗口。")).toBeInTheDocument()
   })
+  it("shows official workspace group descriptions instead of inventing quota windows", async () => {
+    vi.mocked(readGoogleSubscriptionQuota).mockResolvedValue({
+      groups: [
+        {
+          name: "Gemini Models",
+          description:
+            "Your Gemini usage draws from your quota, with optional pay-as-you-go overages managed by your administrator.",
+          buckets: [],
+        },
+        {
+          name: "Third-Party Models",
+          description: "Not included in base quota. Usage is billed pay-as-you-go.",
+          buckets: [],
+        },
+      ],
+      fetchedAt: "2026-12-19T01:01:43Z",
+    })
+    setup({ ...googleQuotaAccount, authPlan: "ws-gemini-teams-standard-tier" })
+    const gemini = await screen.findByRole("region", { name: "Gemini 模型" })
+    expect(
+      within(gemini).getByText(
+        "Your Gemini usage draws from your quota, with optional pay-as-you-go overages managed by your administrator.",
+      ),
+    ).toBeInTheDocument()
+    const thirdParty = screen.getByRole("region", { name: "第三方模型（Claude / GPT）" })
+    expect(
+      within(thirdParty).getByText("Not included in base quota. Usage is billed pay-as-you-go."),
+    ).toBeInTheDocument()
+    expect(screen.queryByText("Google 暂未返回可用额度窗口。")).not.toBeInTheDocument()
+  })
   it("keeps absent reset times unknown even when remaining quota is full", async () => {
     vi.mocked(readGoogleSubscriptionQuota).mockResolvedValue({
       groups: [

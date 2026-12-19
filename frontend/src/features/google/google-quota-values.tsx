@@ -30,10 +30,15 @@ export function GoogleQuotaValues({
         return (
           <section key={group.name} aria-label={name} className="min-w-0 space-y-2.5">
             <h4 className="text-xs font-medium wrap-anywhere">{name}</h4>
+            {group.description ? (
+              <p className="text-muted-foreground text-xs leading-5 wrap-anywhere">
+                {group.description}
+              </p>
+            ) : null}
             {(group.buckets ?? []).map((bucket) => (
               <GoogleQuotaRow key={bucket.id} bucket={bucket} group={name} now={now} />
             ))}
-            {!group.buckets?.length ? (
+            {!group.buckets?.length && !group.description ? (
               <p className="text-muted-foreground text-xs">{t("google.quota.missing")}</p>
             ) : null}
           </section>

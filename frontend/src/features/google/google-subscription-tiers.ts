@@ -9,6 +9,11 @@ export const googleSubscriptionTiers = {
 
 export type GoogleSubscriptionTier = keyof typeof googleSubscriptionTiers
 
+// 已实测的官方套餐标识展示名；不进入路由档位偏好列表，也不改变分区排序。
+const extraPlanLabels: Record<string, string> = {
+  "ws-gemini-teams-standard-tier": "Gemini Teams Standard",
+}
+
 // 使用明确的档位标识，不根据共同的「Google AI Ultra」名称猜测倍数。
 export function googleSubscriptionTier(plan?: string): GoogleSubscriptionTier | undefined {
   switch (plan?.trim().toLowerCase()) {
@@ -26,6 +31,14 @@ export function googleSubscriptionTier(plan?: string): GoogleSubscriptionTier | 
     case "free":
       return "g1-free-tier"
   }
+}
+
+export function googleSubscriptionPlanLabel(plan?: string): string | undefined {
+  const raw = plan?.trim()
+  if (!raw) return undefined
+  const tier = googleSubscriptionTier(raw)
+  if (tier) return googleSubscriptionTiers[tier]
+  return extraPlanLabels[raw.toLowerCase()]
 }
 
 export type GoogleAccountTierSection = {
@@ -46,7 +59,7 @@ export function buildGoogleAccountTierSections(
     const key = tier ?? (raw ? `other:${raw.toLowerCase()}` : subscription ? "unknown" : "apiKey")
     const section = sections.get(key) ?? {
       key,
-      label: tier ? googleSubscriptionTiers[tier] : raw,
+      label: raw ? (googleSubscriptionPlanLabel(raw) ?? raw) : undefined,
       kind: raw ? "plan" : subscription ? "unknown" : "apiKey",
       accounts: [],
     }

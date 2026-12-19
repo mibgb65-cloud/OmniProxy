@@ -47,6 +47,13 @@ it("Antigravity 的 Pro 档位映射成可读名称并与 Ultra 配色不同", (
   expect(badge.className).not.toContain("rose")
 })
 
+it("Google Workspace 商业套餐显示官方名称并使用独立配色", () => {
+  setup("ws-gemini-teams-standard-tier")
+  const badge = screen.getByText("Gemini Teams Standard")
+  expect(badge.className).toContain("violet")
+  expect(badge.className).not.toContain("bg-muted")
+})
+
 it("免费档位标识映射成 Free", () => {
   setup("free-tier")
   expect(screen.getByText("Free")).toBeInTheDocument()

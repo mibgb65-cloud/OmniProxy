@@ -7,7 +7,8 @@ import type { GoogleSubscriptionQuota } from "../../services/google-subscription
  */
 export function googleQuotaGroupLabel(name: string, t: TFunction): string {
   if (name === "Gemini Models") return t("google.quota.gemini")
-  if (name === "Claude and GPT models") return t("google.quota.thirdParty")
+  if (name === "Claude and GPT models" || name === "Third-Party Models")
+    return t("google.quota.thirdParty")
   return name
 }
 

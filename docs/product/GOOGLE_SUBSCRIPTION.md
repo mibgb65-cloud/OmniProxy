@@ -73,7 +73,9 @@ Google 账号支持普通 Gemini API Key 和独立 Antigravity 订阅登录。�
   提供手动刷新。只展示实际返回的窗口，不套用 Codex 套餐或重置卡。
 - 账号卡套餐徽章显示 `loadCodeAssist` 的档位标识：`g1-ultra-tier`／`g1-ultra-lite-tier`／
   `g1-pro-tier`／`g1-free-tier`／`free-tier` 按固定对照显示为 Ultra 20x／Ultra 5x／Pro／Free
-  并分别配色，其他标识保留原文；官方没有返回档位时显示「无套餐」。Ultra 的 5x 与 20x 两档
+  并分别配色；Google Workspace 商业套餐 `ws-gemini-teams-standard-tier` 按官方
+  `paidTier.name` 显示为「Gemini Teams Standard」（不加入路由档位偏好列表，也不改变档位排序）。
+  其他标识保留原文；官方没有返回档位时显示「无套餐」。Ultra 的 5x 与 20x 两档
   `paidTier.name` 都写「Google AI Ultra」，只能按 `paidTier.id` 区分。档位不代表模型权限或额度。
 - Google 账号页的卡片和列表先按 Ultra 20x → Ultra 5x → Pro → Free → 其他／未知档位 → API Key
   分区。同一档位内再按额度分组集合排列（例如把多出 `Gemini 4 Argon` 的 Pro 放在一起）。
@@ -275,6 +277,11 @@ OAuth、并发刷新、身份变化、目录版本、工具签名两轮、SSE �
 导致登录报 `client_incompatible`；上限调整为 1 GiB 后，`OMNIPROXY_TEST_AGY_CONFIG=1`
 针对本机已安装组件识别成功（客户端 ID 与配置指纹一致），未执行真实授权流程。
 
+2026-12-19：真实 Workspace 账号（`ws-gemini-teams-standard-tier`）只读查询确认
+`loadCodeAssist` 返回官方套餐名「Gemini Teams Standard」与 `isWorkspaceUser: true`；
+`retrieveUserQuotaSummary` 返回两组空 `buckets` 与官方 `description`，不返回数值额度窗口；
+`fetchAvailableModels` 的 `ws-*` 权益返回 400 后降级成功读取 15 个可选模型。未发送推理请求。
+
 2026-11-12：对齐官方客户端的请求形态与拒绝处理（打散、拒绝分类、两种 429、历史修复、
 模型族参数、会话标识、目录权益、客户端标识），全部由注入 RoundTripper 的契约测试覆盖
 （打散 5 行与幂等、429 分类、按模型族的生成参数、历史修复、跳过与最后候选、权益降级）。
@@ -297,6 +304,14 @@ Google 订阅账号实际提供的模型。
 项目为范围。实际账号返回 Gemini Models 和 Claude and GPT models 两组，各有周／5h
 窗口。界面将第二组标为“第三方模型（Claude / GPT）”，表示 Google 订阅内的官方共享
 资源，不表示网关已经开放这些模型。其他账号仅展示各自实际返回的窗口。
+
+Google Workspace 商业套餐（如 `ws-gemini-teams-standard-tier`）实测不返回数值窗口：
+接口返回 `Gemini Models` 与 `Third-Party Models` 两组，`buckets` 为空，但附带官方
+`description`（说明用量由组织管理员管理的配额扣减／按量计费，详情联系管理员）。
+账号卡按原文展示官方 `description`，不推测或伪造窗口；`Third-Party Models` 与
+`Claude and GPT models` 使用同一展示名。分组 `description` 随额度快照保存，旧快照
+缺少该字段仍兼容。该套餐的 `paidTier.name` 为「Gemini Teams Standard」，`isWorkspaceUser`
+为 `true`；`fetchAvailableModels` 上报 `ws-*` 权益会被 400 拒绝，现有逻辑降级为不带权益请求。
 
 每组／窗口独立显示，不能合计成总额度，不能从剩余百分比推算请求或 Token 数。
 模型目录的 `quotaInfo` 不能当作周额度，因此本功能不通过模型目录拼接或猜测周窗口。

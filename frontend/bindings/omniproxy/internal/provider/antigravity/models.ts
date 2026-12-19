@@ -32,8 +32,10 @@ export interface QuotaBucket {
 
 /**
  * QuotaGroup 是官方返回的独立模型共享额度组。
+ * Description 是官方可选说明；Workspace 套餐没有数值窗口时用它说明配额归属。
  */
 export interface QuotaGroup {
     "name": string;
+    "description"?: string;
     "buckets": QuotaBucket[] | null;
 }

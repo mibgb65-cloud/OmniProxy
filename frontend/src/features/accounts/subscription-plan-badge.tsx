@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 import { cn } from "../../lib/utils"
-import { googleSubscriptionTiers } from "../google/google-subscription-tiers"
+import { googleSubscriptionPlanLabel } from "../google/google-subscription-tiers"
 
 const planColors: Record<string, string> = {
   free: "border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200",
@@ -18,6 +18,8 @@ const planColors: Record<string, string> = {
     "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-200",
   "ultra 5x":
     "border-rose-300 bg-transparent text-rose-700 dark:border-rose-700 dark:text-rose-300",
+  "gemini teams standard":
+    "border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-200",
   prolite:
     "border-orange-200 bg-orange-50 text-orange-800 dark:border-orange-800 dark:bg-orange-950 dark:text-orange-200",
   enterprise:
@@ -28,16 +30,11 @@ const planColors: Record<string, string> = {
 // 原样显示不可读。Ultra 的 5x 与 20x 两档官方 name 都写「Google AI Ultra」，
 // 只能按 id 区分（g1-ultra-lite-tier = 5x，g1-ultra-tier = 20x）。
 // 只映射已知档位；未列出的标识保留原文，不推断价格、额度或等级。
-const planTiers: Record<string, string> = {
-  ...googleSubscriptionTiers,
-  "free-tier": googleSubscriptionTiers["g1-free-tier"],
-}
-
 export function SubscriptionPlanBadge({ plan }: { plan?: string }) {
   const { t } = useTranslation()
   // 没有套餐字段与「有值但未识别」是两种情况：前者明确显示「无套餐」。
   const raw = plan?.trim()
-  const value = raw ? (planTiers[raw.toLowerCase()] ?? raw) : ""
+  const value = raw ? (googleSubscriptionPlanLabel(raw) ?? raw) : ""
   const color = value ? planColors[value.toLowerCase()] : undefined
   return (
     <span
