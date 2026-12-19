@@ -4,4 +4,4 @@
 package version
 
 // Version is the current application version.
-var Version = "2.5.2-beta.14"
+var Version = "2.5.2-beta.15"
