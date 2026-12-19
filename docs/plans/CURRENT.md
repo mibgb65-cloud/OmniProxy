@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+本地构建：[TASK-20261219-002](../tasks/completed/2026-12/TASK-20261219-002-build-local-v2.5.2-beta.15.md) 已交付 [v2.5.2-beta.15](../releases/v2.5.2-beta.15.md) Windows amd64 本地安装包，包含 Google Workspace 商业套餐账号信息与额度分组说明适配（`3b73b9af9`）。完整质量门、NSIS 打包、Windows 版本资源与 SHA256 复验通过；安装包未签名、未安装、未公开，待用户本地覆盖更新。SHA256 为 `75827d4f9b6899949541f3ceb02c12582f7b53d5a43ff5ed60ec4f55ac631a51`。版本准备提交 `8eecdd2ca`。
+
 已适配：[TASK-20261219-001](../tasks/completed/2026-12/TASK-20261219-001-google-workspace-subscription-adaptation.md) Google Workspace 商业套餐 `ws-gemini-teams-standard-tier`：套餐徽章／账号分区显示官方名称「Gemini Teams Standard」；`retrieveUserQuotaSummary` 返回的官方分组 `description` 已解析并展示，`Third-Party Models` 使用统一展示名。实测确认 Google 不向该套餐返回数值额度窗口（额度由组织管理员管理／按量计费），界面展示官方说明而不伪造窗口。`task verify` EXIT=0（Go 全部包、前端 166 文件／1021 项、Windows 构建）。实现提交 `3b73b9af9`。
 
 本地构建：[TASK-20261217-002](../tasks/completed/2026-12/TASK-20261217-002-build-local-v2.5.2-beta.14.md) 已交付 [v2.5.2-beta.14](../releases/v2.5.2-beta.14.md) Windows amd64 本地安装包，包含 `agy` 组件体积上限修复（`e816b728d`）。完整质量门、NSIS 打包、Windows 版本资源与 SHA256 复验通过；安装包未签名、未安装、未公开，待用户本地覆盖更新。SHA256 为 `a00c2aca7186eaa33b753d8c9f7f7533446968a0e7cb7d37c8c1bad6f38db31f`。版本准备提交 `e6d708b2a`。
