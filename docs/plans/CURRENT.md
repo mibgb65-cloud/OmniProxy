@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+本地构建：[TASK-20261223-002](../tasks/completed/2026-12/TASK-20261223-002-build-local-v2.5.2-beta.16.md) 已交付 [v2.5.2-beta.16](../releases/v2.5.2-beta.16.md) Windows amd64 本地安装包，包含 Gemini 新模型名适配（`63589693f`）。完整质量门、NSIS 打包、Windows 版本资源与 SHA256 复验通过；安装包未签名、未安装、未公开，待用户本地覆盖更新。SHA256 为 `c04d6f0d94dbff635bd4290c0db5990e7010d178c8dc23e6f4f631bee6b80dc5`。版本准备提交 `3fe0284f3`。
+
 已完成：[TASK-20261223-001](../tasks/completed/2026-12/TASK-20261223-001-gemini-helium-model-catalog.md) 适配 Gemini 新模型名（`gemini-helium` 家族、`-tiered-` 变体、`gemini-nano-banana-3`）：家族名 + `xhigh` 只匹配直接变体，`gemini-helium`／`gemini-4-hydrogen` 不再误选 `…-tiered-xhigh`；`gemini-nano-banana-3` 作为图片生成模型不再进入 Google 聊天目录。`gemini-helium-*` 用量按现有家族规则归并，未核对官方价格前保持无价（`—`）。`task verify` EXIT=0（Go 全包、前端 166 文件／1021 项、Windows 构建）。实现提交 `63589693f`。当日 `access_denied`／`invalid_request` 失败集中在 `@netava.net` Workspace 账号，与模型改名无关。
 
 本地构建：[TASK-20261219-002](../tasks/completed/2026-12/TASK-20261219-002-build-local-v2.5.2-beta.15.md) 已交付 [v2.5.2-beta.15](../releases/v2.5.2-beta.15.md) Windows amd64 本地安装包，包含 Google Workspace 商业套餐账号信息与额度分组说明适配（`3b73b9af9`）。完整质量门、NSIS 打包、Windows 版本资源与 SHA256 复验通过；安装包未签名、未安装、未公开，待用户本地覆盖更新。SHA256 为 `75827d4f9b6899949541f3ceb02c12582f7b53d5a43ff5ed60ec4f55ac631a51`。版本准备提交 `8eecdd2ca`。
