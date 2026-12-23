@@ -142,6 +142,45 @@ func TestRequestedFamilyVariantBeatsRelayBaseModel(t *testing.T) {
 	}
 }
 
+// 目录同时有 `…-xhigh` 与 `…-tiered-xhigh` 时，家族 + xhigh 必须落到直接变体。
+func TestRequestedFamilyVariantPrefersDirectVariantOverTiered(t *testing.T) {
+	entries := []catalog.Entry{
+		{ID: "gemini-4-hydrogen-high", ProviderKind: "google", ProviderID: "builtin_google"},
+		{ID: "gemini-4-hydrogen-tiered-high", ProviderKind: "google", ProviderID: "builtin_google"},
+		{ID: "gemini-4-hydrogen-tiered-xhigh", ProviderKind: "google", ProviderID: "builtin_google"},
+		{ID: "gemini-4-hydrogen-xhigh", ProviderKind: "google", ProviderID: "builtin_google"},
+		{ID: "gemini-helium-high", ProviderKind: "google", ProviderID: "builtin_google"},
+		{ID: "gemini-helium-low", ProviderKind: "google", ProviderID: "builtin_google"},
+		{ID: "gemini-helium-medium", ProviderKind: "google", ProviderID: "builtin_google"},
+		{ID: "gemini-helium-tiered-high", ProviderKind: "google", ProviderID: "builtin_google"},
+		{ID: "gemini-helium-tiered-xhigh", ProviderKind: "google", ProviderID: "builtin_google"},
+		{ID: "gemini-helium-xhigh", ProviderKind: "google", ProviderID: "builtin_google"},
+	}
+	for _, test := range []struct {
+		name, model, effort, want string
+	}{
+		{"helium xhigh skips tiered sibling", "gemini-helium", "xhigh", "gemini-helium-xhigh"},
+		{"helium high picks direct variant", "gemini-helium", "high", "gemini-helium-high"},
+		{"helium without effort defaults to high", "gemini-helium", "", "gemini-helium-high"},
+		{"tiered family keeps its own variant", "gemini-helium-tiered", "xhigh", "gemini-helium-tiered-xhigh"},
+		{"hydrogen xhigh skips tiered sibling", "gemini-4-hydrogen", "xhigh", "gemini-4-hydrogen-xhigh"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			router := &familyRouter{entries: entries}
+			service := &Service{router: router}
+			request, err := service.RouteRequest(context.Background(), proxy.Request{
+				Protocol: "chat", Model: test.model, Body: familyBody(test.model, test.effort),
+			})
+			if err != nil {
+				t.Fatal("request rejected", err)
+			}
+			if request.Model != test.want {
+				t.Fatalf("family resolved to %q, want %q", request.Model, test.want)
+			}
+		})
+	}
+}
+
 // 只有一个档位后缀时不改写：后缀可能只是型号名的一部分，不能凭一个变体判定家族。
 func TestRequestedFamilyVariantRequiresSiblings(t *testing.T) {
 	router := &familyRouter{entries: relayFamilyEntries("gemini-4-x", "gemini-4-x-high")}

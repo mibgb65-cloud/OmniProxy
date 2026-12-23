@@ -177,7 +177,8 @@ func supportedModel(id string) bool {
 	}
 	switch {
 	case strings.HasPrefix(lower, "gemini-"):
-		for _, part := range []string{"image", "embedding", "tts", "audio", "robotics", "computer-use"} {
+		// 图片生成（Nano Banana）、嵌入、语音、机器人与电脑操作型号不是对话模型。
+		for _, part := range []string{"image", "embedding", "tts", "audio", "robotics", "computer-use", "nano-banana"} {
 			if strings.Contains(lower, part) {
 				return false
 			}

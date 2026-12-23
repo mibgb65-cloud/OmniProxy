@@ -100,6 +100,8 @@ func TestLookupNormalization(t *testing.T) {
 		"model-text",
 		// 发布商没有官方按量价的型号必须保持未知，不能拿同族价格顶替。
 		"gemini-4-hydrogen-sonar",
+		"gemini-helium-high",
+		"gemini-helium-tiered-xhigh",
 		"gemini-2.5-flash-thinking",
 		"gemini-pro-agent",
 		"nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",

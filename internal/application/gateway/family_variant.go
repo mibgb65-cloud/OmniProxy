@@ -31,7 +31,7 @@ func (s *Service) applyFamilyVariant(ctx context.Context, request proxy.Request)
 	if len(matches) == 0 {
 		return request, false, nil
 	}
-	variant := pickFamilyVariant(matches, proxy.ReasoningEffort(request.Protocol, request.Body))
+	variant := pickFamilyVariant(matches, logical, proxy.ReasoningEffort(request.Protocol, request.Body))
 	if variant == "" {
 		return request, false, nil
 	}
@@ -84,10 +84,18 @@ func (s *Service) applyRequestedFamilyVariant(ctx context.Context, request proxy
 
 // exactFamilyVariant 只认客户端明确要的档位，不做就近替换：路由前的改写必须可解释，
 // 不能把 high 请求悄悄降成 medium。
+//
+// 必须匹配「家族名-档位」的直接变体：目录同时存在 `…-xhigh` 与 `…-tiered-xhigh` 时，
+// 后缀匹配会先命中按 ID 排序靠前的 tiered 变体（例如 gemini-helium-tiered-xhigh）。
 func exactFamilyVariant(entries []catalog.Entry, family, effort string) string {
-	suffix := "-" + effort
-	for _, entry := range familyVariants(entries, family) {
-		if strings.HasSuffix(logicalID(entry), suffix) {
+	return directFamilyVariant(familyVariants(entries, family), family, effort)
+}
+
+// directFamilyVariant 返回逻辑 ID 恰好为「家族名-档位」的变体；没有时返回空。
+func directFamilyVariant(matches []catalog.Entry, family, level string) string {
+	target := family + "-" + level
+	for _, entry := range matches {
+		if logicalID(entry) == target {
 			return entry.ID
 		}
 	}
@@ -117,21 +125,16 @@ func familyVariants(entries []catalog.Entry, family string) []catalog.Entry {
 }
 
 // pickFamilyVariant 优先用客户端档位，其次按固定档位顺序，最后接受唯一候选。
-func pickFamilyVariant(matches []catalog.Entry, effort string) string {
+// 只认直接档位变体，避免把 `…-tiered-…` 之类嵌套型号当成家族的档位。
+func pickFamilyVariant(matches []catalog.Entry, family, effort string) string {
 	if effort != "" {
-		suffix := "-" + effort
-		for _, entry := range matches {
-			if strings.HasSuffix(logicalID(entry), suffix) {
-				return entry.ID
-			}
+		if direct := directFamilyVariant(matches, family, effort); direct != "" {
+			return direct
 		}
 	}
 	for _, level := range familyEffortOrder {
-		suffix := "-" + level
-		for _, entry := range matches {
-			if strings.HasSuffix(logicalID(entry), suffix) {
-				return entry.ID
-			}
+		if direct := directFamilyVariant(matches, family, level); direct != "" {
+			return direct
 		}
 	}
 	if len(matches) == 1 {

@@ -184,6 +184,16 @@ Google 账号支持普通 Gemini API Key 和独立 Antigravity 订阅登录。�
   Google 只发布变体、没有基础型号（`gemini-4-hydrogen`），因此目录折叠不会发生；这种
   目录用“同一前缀下至少两个已知档位”确认后缀是档位，只有一个后缀时保留客户端档位。
   独立模式下目录条目带服务商装饰时，档位判断按去掉装饰的逻辑模型进行。
+- 目录同时存在 `…-xhigh` 与 `…-tiered-xhigh`（例如 `gemini-helium-xhigh`／
+  `gemini-helium-tiered-xhigh`、`gemini-4-hydrogen-xhigh`／`gemini-4-hydrogen-tiered-xhigh`）
+  时，家族名加档位只匹配 `家族名-档位` 的直接变体：`gemini-helium` + `xhigh` 落到
+  `gemini-helium-xhigh`，不会误选 tiered 变体；`gemini-helium-tiered` 家族仍解析到
+  `gemini-helium-tiered-xhigh`。
+- 非对话 Gemini 型号不进入目录：除图片、嵌入、语音、机器人、电脑操作型号外，图片生成
+  模型 `gemini-nano-banana-3` 也按 `nano-banana` 标识排除。
+- 新增 `gemini-helium-*` 家族在未核对发布商官方价格前保持无价，成本估算显示 `—`，
+  不套用同族价格；用量统计按现有档位家族规则归并为 `gemini-helium`（tiered 变体归并为
+  `gemini-helium-tiered`）。
 - 先在桌面端启动一次，确保设置文件存在，再回来连接；连接后必须完全退出并重启。
 - 若组织下发了 `admin_settings.json` 的网关，或设置了 `AGY_LLM_GATEWAY_URL`
   等 `AGY_LLM_GATEWAY_*` 变量，它们优先于用户设置文件，本机卡片写入不会生效；

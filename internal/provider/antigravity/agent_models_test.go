@@ -44,12 +44,12 @@ func TestAgentDiscoveryRequiresPickerForThirdPartyModels(t *testing.T) {
 
 // 未在官方选择器列出、或带非模型字符的第三方型号不得因为族前缀被放行。
 func TestSupportedModelFamiliesAndCharset(t *testing.T) {
-	for _, id := range []string{"gemini-4-carbon-high", "claude-opus-5-5-high", "claude-sonnet-5-5-low", "gpt-oss-120b-medium"} {
+	for _, id := range []string{"gemini-4-carbon-high", "gemini-helium-high", "gemini-helium-xhigh", "claude-opus-5-5-high", "claude-sonnet-5-5-low", "gpt-oss-120b-medium"} {
 		if !supportedModel(id) {
 			t.Fatalf("family model rejected: %s", id)
 		}
 	}
-	for _, id := range []string{"", "gemini-4-image-preview", "gemini-embedding-001", "claude-opus-5-5 high", "claude-opus-5-5(Google)", "llama-4", "gpt-ossx"} {
+	for _, id := range []string{"", "gemini-4-image-preview", "gemini-embedding-001", "gemini-nano-banana-3", "claude-opus-5-5 high", "claude-opus-5-5(Google)", "llama-4", "gpt-ossx"} {
 		if supportedModel(id) {
 			t.Fatalf("unsupported model accepted: %s", id)
 		}
