@@ -203,7 +203,7 @@ None.
 ## Commit
 
 ```text
-待记录
+63589693f fix(google): adapt gemini helium catalog and skip nano-banana
 ```
 
 ---
