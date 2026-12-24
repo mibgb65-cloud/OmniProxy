@@ -28,10 +28,15 @@ An optional, off-by-default setting can save each inference request's client bod
 gzip-compressed, with a 512 MiB total budget; oldest bodies are evicted when it is exceeded, and all of it
 can be cleared at any time) for review and XLSX export; response content is never stored.
 Managed external-client configurations can contain local gateway access keys; review their files and backups before sharing them.
+The optional migration package is created only when the user exports it: it is encrypted with a user-chosen passphrase
+and contains decrypted credential copies, settings, usage history and optionally saved request bodies. The passphrase
+is not stored; the package file is written wherever the user chooses and should be deleted after importing.
 
 网关在内存中转发请求与响应内容，默认不保存请求正文。用户可选择开启「记录请求正文」，把每次推理请求的
 客户端正文完整保存在本机（gzip 压缩，总预算 512 MiB，超出后删除最旧正文，可随时清除），用于回看与导出 XLSX；
 响应正文始终不保存。外部客户端的受管配置可能包含本机网关接入 Key，共享配置文件或备份前请自行检查。
+可选的跨电脑迁移包只在用户主动导出时生成：使用用户输入的口令加密，内含解密后的凭证副本、配置、用量历史及
+可选的请求正文；口令不落盘，迁移包保存到用户选择的位置，导入后应删除。
 
 ## Network requests / 网络请求
 

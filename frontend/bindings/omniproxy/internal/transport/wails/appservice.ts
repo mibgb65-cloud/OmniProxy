@@ -41,6 +41,9 @@ import * as googlequota$0 from "../../application/googlequota/models.js";
 import * as legacyimport$0 from "../../application/legacyimport/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as migration$0 from "../../application/migration/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as modelcatalog$0 from "../../application/modelcatalog/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -367,6 +370,13 @@ export function DuMatePoints(accountID: string): $CancellablePromise<dumate$0.Po
 }
 
 /**
+ * ExportMigration opens a save dialog and writes the encrypted package there.
+ */
+export function ExportMigration(input: migration$0.ExportInput): $CancellablePromise<migration$0.ExportResult> {
+    return $Call.ByID(1504140237, input);
+}
+
+/**
  * GatewayFailoverHealth 只读当前运行状态，不修改账号启用或授权状态。
  */
 export function GatewayFailoverHealth(): $CancellablePromise<gateway$0.AccountHealth[] | null> {
@@ -519,6 +529,13 @@ export function ImportLegacyData(directory: string, snapshot: string): $Cancella
 }
 
 /**
+ * ImportMigrationPackage applies the package and refreshes derived catalogs.
+ */
+export function ImportMigrationPackage(path: string, passphrase: string): $CancellablePromise<migration$0.Result> {
+    return $Call.ByID(83533872, path, passphrase);
+}
+
+/**
  * InstallApplicationUpdate 安装辅助程序就绪后才正常退出应用，取消 UAC 不退出。
  */
 export function InstallApplicationUpdate(expected: string): $CancellablePromise<updater$0.Snapshot> {
@@ -662,6 +679,13 @@ export function PreviewLegacyImport(directory: string): $CancellablePromise<lega
 }
 
 /**
+ * PreviewMigrationPackage decrypts only package metadata for user confirmation.
+ */
+export function PreviewMigrationPackage(path: string, passphrase: string): $CancellablePromise<migration$0.Preview> {
+    return $Call.ByID(2743594047, path, passphrase);
+}
+
+/**
  * PreviewRoute 解析配置，不调用模型或读取凭证。
  */
 export function PreviewRoute(model: string): $CancellablePromise<routing$0.Preview> {
@@ -768,6 +792,13 @@ export function SaveProxySettings(input: proxysettings$0.SaveInput): $Cancellabl
  */
 export function SelectDirectory(title: string): $CancellablePromise<string> {
     return $Call.ByID(73503672, title);
+}
+
+/**
+ * SelectMigrationFile opens the native file picker for an import package.
+ */
+export function SelectMigrationFile(language: string): $CancellablePromise<string> {
+    return $Call.ByID(4143920085, language);
 }
 
 /**

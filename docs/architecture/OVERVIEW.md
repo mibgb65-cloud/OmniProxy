@@ -1,5 +1,16 @@
 # Architecture Overview
 
+## 跨电脑迁移包（2026-12-24）
+
+`application/migration` 提供口令加密的跨电脑迁移：`Export` 在旧电脑把账号凭证（按认证类型
+经既有账号服务读取；Codex 隔离订阅登录转为完整 `auth.json`）、配置表、受管客户端接入 Key、
+用量历史与可选请求正文写成 `age`（scrypt）加密的长度前缀分帧流，不落明文临时文件。
+`Preview` 只解密清单与账号元数据并对比目标身份；`Import` 在单事务内按列名交集合并配置、
+跳过重复账号、用目标机器 DPAPI 重新保护凭证，并把 `account_models` 版本重绑到新引用；
+目标已有用量历史时跳过历史导入。日志、缓存、客户端已应用配置与临时运行状态不迁移。
+Wails 绑定负责原生保存／打开对话框，导入成功后触发目录同步。见 ADR-033 与
+`docs/product/MIGRATION.md`。
+
 ## 路由模式与客户端可见模型（2026-12-02）
 
 迁移 057 增加全局路由模式（`routing_settings`）与模型开关（`model_exposure`，只记录被关闭的

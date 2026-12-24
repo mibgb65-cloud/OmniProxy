@@ -75,3 +75,4 @@ Kimi Code 订阅 Key、计费／地区顺序与身份保留见 [ADR-012](ADR-012
 | [ADR-028](ADR-028-request-content-capture.md)                    | Accepted| 可选记录请求正文与请求记录 XLSX 导出     |
 | [ADR-029](ADR-029-subscription-identity-uniqueness.md)           | Accepted| 订阅账号身份唯一，重新登录复用原记录     |
 | [ADR-030](ADR-030-merge-reasoning-level-variants-in-usage.md)    | Accepted| 用量统计按模型家族合并推理档位变体       |
+| [ADR-033](ADR-033-cross-device-migration-package.md)             | Accepted| 跨电脑口令加密迁移包（导出／导入）       |

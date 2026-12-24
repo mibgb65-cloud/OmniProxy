@@ -19,6 +19,7 @@ import { quotaUsdEn } from "./quota-usd-en"
 import { dumateEn } from "./dumate-en"
 import { workbuddyEn } from "./workbuddy-en"
 import { recordsEn } from "./records-en"
+import { migrationEn } from "./migration-en"
 
 /**
  * English translations. The `Record<keyof typeof zh, string>` type makes any
@@ -28,6 +29,7 @@ export const en: Record<keyof typeof zh, string> = {
   ...dumateEn,
   ...workbuddyEn,
   ...recordsEn,
+  ...migrationEn,
   ...riverSettingsEn,
   ...quotaUsdEn,
   ...failoverEn,

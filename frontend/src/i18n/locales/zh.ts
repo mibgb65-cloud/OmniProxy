@@ -18,6 +18,7 @@ import { quotaUsdZh } from "./quota-usd-zh"
 import { dumateZh } from "./dumate-zh"
 import { workbuddyZh } from "./workbuddy-zh"
 import { recordsZh } from "./records-zh"
+import { migrationZh } from "./migration-zh"
 
 /**
  * Chinese translations — the single source of truth for translation keys.
@@ -28,6 +29,7 @@ export const zh = {
   ...dumateZh,
   ...workbuddyZh,
   ...recordsZh,
+  ...migrationZh,
   ...riverSettingsZh,
   ...quotaUsdZh,
   ...failoverZh,

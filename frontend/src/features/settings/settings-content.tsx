@@ -6,6 +6,7 @@ import { ProxyPortSetting } from "./proxy-port-setting"
 import { RequestRetentionSettings } from "./request-retention"
 import { StorageOverview } from "./storage-overview"
 import { LegacyImportCard } from "./legacy-import-card"
+import { MigrationCard } from "./migration-card"
 import type { AppPreferencesTab } from "./app-preferences-state"
 
 export function SettingsContent({
@@ -28,6 +29,7 @@ export function SettingsContent({
         <>
           <DataDirForm />
           <LegacyImportCard />
+          <MigrationCard />
           <StorageOverview />
         </>
       ) : null}
