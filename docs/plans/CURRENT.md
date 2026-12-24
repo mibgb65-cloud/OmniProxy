@@ -2,6 +2,8 @@
 
 当前状态看板。完整任务信息见 `docs/tasks/`（Source of Truth）。
 
+已发布：[TASK-20261224-003](../tasks/completed/2026-12/TASK-20261224-003-release-v2.5.2.md) 已发布 [v2.5.2](https://github.com/mibgb65-cloud/OmniProxy/releases/tag/v2.5.2) 正式 Latest（2026-12-24 20:39:45 Asia/Singapore）。托管 CI、`publish=false` 预检、托管构建／自签／发布全部成功；公开安装器 21,977,696 字节，SHA256 `c82830ea09ab8b7cbc9c92342dd0cb845a91c5227e5128fabf1c97b46b276a68`，与 GitHub 资产摘要一致。发布提交 `cf3396b0a`。
+
 本地构建：[TASK-20261224-002](../tasks/completed/2026-12/TASK-20261224-002-build-local-v2.5.2-beta.17.md) 已交付 [v2.5.2-beta.17](../releases/v2.5.2-beta.17.md) Windows amd64 本地安装包，包含跨电脑加密迁移包（`d144f3077`）。完整质量门、NSIS 打包、Windows 版本资源与 SHA256 复验通过；安装包未签名、未安装、未公开。SHA256 为 `0f08f4898d9b5d3d3b3e26e213c3a1f867db5130bdfb63b343e12f0abb435555`。版本准备提交 `5cb0aab38`。
 
 已完成：[TASK-20261224-001](../tasks/completed/2026-12/TASK-20261224-001-migration-package.md) 新增跨电脑迁移包：设置 → 数据存储支持口令加密导出／预览后合并导入，迁移账号凭证、配置、客户端接入 Key、用量与请求历史（请求正文可选）；Codex 隔离订阅登录转为网关自管，重复账号跳过，失败回滚。`task verify` EXIT=0（Go 全包、前端 167 文件／1024 项、Windows 构建）。实现提交 `d144f3077`。
