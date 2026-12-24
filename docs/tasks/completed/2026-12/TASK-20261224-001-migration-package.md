@@ -221,7 +221,7 @@ build         wails3 Windows production 构建通过
 ## Commit
 
 ```text
-待记录
+d144f3077 feat(migration): add encrypted cross-device migration package
 ```
 
 ---
